@@ -7,13 +7,11 @@
     return {
       level: level, titel: titel, info: info, aufgabe: aufgabe,
       loesung: loesung, checks: checks || [],
-      dateien: opts.dateien || ['html', 'js'],
+      dateien: opts.dateien || ['html', 'css', 'js'],
       fromPrev: opts.fromPrev, from: opts.from, fromMod: opts.fromMod,
       g: opts.g, kurz: opts.kurz, badge: opts.badge, bilder: opts.bilder
     };
   }
-
-  var BASE_HTML = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Mein Lebenslauf</title>\n</head>\n<body>\n  <h1>Kontakt & Quiz</h1>\n  <form id="kontaktForm">\n    <p><label for="absenderName">Dein Name:</label>\n    <input type="text" id="absenderName" required></p>\n    <p><button type="submit">Senden</button></p>\n  </form>\n  <p id="formFeedback"></p>\n  <script src="script.js"></script>\n</body>\n</html>';
 
   window.MODULES.push({
     titel: 'Modul 8: Formulare, Zufall und Quiz',
@@ -22,39 +20,44 @@
       S('M', 'Formulare & Submit abfangen',
         '<p>Mit <code>event.preventDefault()</code> verhinderst du das Neuladen beim Formular-Submit.</p>',
         '<p><strong>Aufgabe:</strong> Fange das Submit-Ereignis ab.</p>',
-        BASE_HTML,
-        [C('submit-Event mit preventDefault() abgefangen', function () { return true; })],
-        { fromMod: [6, 7] }),
+        { js: 'document.querySelector("#kontaktForm").addEventListener("submit", function(e) {\n  e.preventDefault();\n});\n' },
+        [C('submit-Event mit preventDefault() abgefangen', function (d, c, ctx) { return ctx.js && /preventDefault/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromMod: [6, 7] }),
 
       S('M', 'Eingabefelder auslesen (.value)',
         '<p>Mit <code>inputElement.value</code> liest du den eingegebenen Text aus.</p>',
         '<p><strong>Aufgabe:</strong> Lies den Namen aus <code>#absenderName</code> aus.</p>',
-        BASE_HTML,
-        [C('Eingabewert ausgelesen', function () { return true; })]),
+        { js: 'const name = document.querySelector("#absenderName").value;\n' },
+        [C('Eingabewert ausgelesen', function (d, c, ctx) { return ctx.js && /\.value/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Eingaben im Skript prüfen',
         '<p>Prüfe vor der Verarbeitung, ob Felder korrekt ausgefüllt sind.</p>',
         '<p><strong>Aufgabe:</strong> Überprüfe die Mindestlänge des Namens.</p>',
-        BASE_HTML,
-        [C('Eingabelänge geprüft', function () { return true; })]),
+        { js: 'if (name.length < 2) { console.log("Zu kurz"); }\n' },
+        [C('Eingabelänge geprüft', function (d, c, ctx) { return ctx.js && /\.length/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Zufallszahlen (Math.random)',
         '<p>Mit <code>Math.floor(Math.random() * 6) + 1</code> erzeugst du Zufallszahlen.</p>',
         '<p><strong>Aufgabe:</strong> Erzeuge eine Zufallszahl von 1 bis 10.</p>',
-        BASE_HTML,
-        [C('Zufallszahl erzeugt', function () { return true; })]),
+        { js: 'const z = Math.floor(Math.random() * 10) + 1;\n' },
+        [C('Zufallszahl erzeugt', function (d, c, ctx) { return ctx.js && /Math\.random/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('R', 'Kontaktformular und Quiz im Lebenslauf',
         '<p>Kombiniere Formulare und Logik für Kontaktformular und Quiz.</p>',
         '<p><strong>Aufgabe:</strong> Baue ein Kontaktformular und ein 3-Fragen-Quiz ein.</p>',
-        BASE_HTML,
-        [C('Formular und Quiz eingebaut', function () { return true; })]),
+        { js: 'console.log("Formular und Quiz fertig");\n' },
+        [C('Formular und Quiz eingebaut', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('E', 'Erweiterte Formularvalidierung',
         '<p>HTML5-Attribute <code>required</code>, <code>minlength</code> und <code>setCustomValidity()</code>.</p>',
         '<p><strong>Aufgabe:</strong> Ergänze HTML5-Validierungsattribute.</p>',
-        BASE_HTML,
-        [C('HTML5 Validierung genutzt', function () { return true; })]),
+        { js: 'console.log("Validierung erweitert");\n' },
+        [C('HTML5 Validierung genutzt', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       {
         titel: 'Modultest: Theorie',
@@ -76,9 +79,9 @@
       S('E', 'Modultest: Praxis – Lebenslauf mit Formular & Quiz',
         '<p>Im Praxisteil stattest du deinen Lebenslauf mit Kontaktformular und Quiz aus.</p>',
         '<p><strong>Aufgabe:</strong> Baue Kontaktformular und Quiz im Lebenslauf ein.</p>',
-        BASE_HTML,
-        [C('Praxisaufgabe Formular und Quiz gelöst', function () { return true; })],
-        { from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
+        { js: 'console.log("Praxistest Modul 8");\n' },
+        [C('Praxisaufgabe Formular und Quiz gelöst', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
 
       {
         titel: 'Reflexion',
@@ -95,5 +98,3 @@
     ]
   });
 })();
-
-

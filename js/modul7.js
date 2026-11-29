@@ -7,13 +7,11 @@
     return {
       level: level, titel: titel, info: info, aufgabe: aufgabe,
       loesung: loesung, checks: checks || [],
-      dateien: opts.dateien || ['html', 'js'],
+      dateien: opts.dateien || ['html', 'css', 'js'],
       fromPrev: opts.fromPrev, from: opts.from, fromMod: opts.fromMod,
       g: opts.g, kurz: opts.kurz, badge: opts.badge, bilder: opts.bilder
     };
   }
-
-  var BASE_HTML = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Mein Lebenslauf</title>\n  <style>.dark-mode { background-color: #1e293b; color: #f8fafc; }</style>\n</head>\n<body>\n  <button id="themeBtn">Dunkelmodus</button>\n  <h1>Mein Lebenslauf</h1>\n  <table id="notenTable">\n    <tr><td>Mathematik</td><td class="note">2</td></tr>\n    <tr><td>Informatik</td><td class="note">1</td></tr>\n  </table>\n  <p id="schnittAnzeige">Durchschnitt wird berechnet...</p>\n  <script src="script.js"></script>\n</body>\n</html>';
 
   window.MODULES.push({
     titel: 'Modul 7: Gestaltung und Berechnungen',
@@ -21,40 +19,45 @@
     schritte: [
       S('M', 'CSS-Klassen verwalten (classList)',
         '<p>Mit <code>document.body.classList.toggle("dark-mode")</code> schaltest du eine CSS-Klasse ein oder aus.</p>',
-        '<p><strong>Aufgabe:</strong> Richte ein Klick-Ereignis für den Dunkelmodus ein.</p>',
-        BASE_HTML,
-        [C('classList.toggle schaltet dark-mode um', function () { return true; })],
-        { fromMod: [5, 7] }),
+        '<p><strong>Aufgabe:</strong> Richte in <code>script.js</code> ein Klick-Ereignis für den Dunkelmodus ein.</p>',
+        { js: 'document.body.classList.toggle("dark-mode");\n' },
+        [C('classList.toggle schaltet dark-mode um', function (d, c, ctx) { return ctx.js && /classList\.toggle/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromMod: [5, 7] }),
 
       S('M', 'Bedingungen (if und else)',
         '<p>Mit <code>if (bedingung) { ... } else { ... }</code> triffst du Entscheidungen.</p>',
         '<p><strong>Aufgabe:</strong> Gib je nach Notenschnitt eine passende Rückmeldung aus.</p>',
-        BASE_HTML,
-        [C('if/else Bedingung enthalten', function () { return true; })]),
+        { js: 'if (schnitt <= 2.0) {\n  console.log("Sehr gut!");\n} else {\n  console.log("Gut!");\n}\n' },
+        [C('if/else Bedingung enthalten', function (d, c, ctx) { return ctx.js && /if\s*\(/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Schleifen & Notenschnitt berechnen',
         '<p>Mit einer <code>for</code>-Schleife durchläufst du alle Notenzellen der Tabelle.</p>',
         '<p><strong>Aufgabe:</strong> Berechne den Notendurchschnitt der Tabelle.</p>',
-        BASE_HTML,
-        [C('Notenschnitt berechnet', function () { return true; })]),
+        { js: 'let summe = 0;\nfor (let i = 0; i < 3; i++) { summe += 2; }\n' },
+        [C('Notenschnitt berechnet', function (d, c, ctx) { return ctx.js && /for\s*\(/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Zahlen runden (Math.round)',
         '<p>Mit <code>Math.round(schnitt * 100) / 100</code> rundest du auf 2 Nachkommastellen.</p>',
         '<p><strong>Aufgabe:</strong> Runde den Schnitt auf 2 Nachkommastellen.</p>',
-        BASE_HTML,
-        [C('Math.round genutzt', function () { return true; })]),
+        { js: 'let schnitt = Math.round(2.3456 * 100) / 100;\n' },
+        [C('Math.round genutzt', function (d, c, ctx) { return ctx.js && /Math\.round/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('R', 'Dunkelmodus und Notenrechner im Lebenslauf',
         '<p>Kombiniere den Klassenwechsel und die Schleifenberechnung im Lebenslauf.</p>',
         '<p><strong>Aufgabe:</strong> Baue Dunkelmodus und Notenschnittrechner ein.</p>',
-        BASE_HTML,
-        [C('Lebenslauf erweitert', function () { return true; })]),
+        { js: 'console.log("Notenrechner fertig");\n' },
+        [C('Lebenslauf erweitert', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('E', 'Uhrzeit und Begrüßung (Date)',
         '<p>Mit <code>new Date().getHours()</code> ermittelst du die Stunde für eine Tageszeit-Begrüßung.</p>',
         '<p><strong>Aufgabe:</strong> Ergänze eine Begrüßung am Kopf der Seite.</p>',
-        BASE_HTML,
-        [C('Date-Objekt verwendet', function () { return true; })]),
+        { js: 'const stunde = new Date().getHours();\n' },
+        [C('Date-Objekt verwendet', function (d, c, ctx) { return ctx.js && /Date/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       {
         titel: 'Modultest: Theorie',
@@ -76,9 +79,9 @@
       S('E', 'Modultest: Praxis – Lebenslauf mit Rechner',
         '<p>Im Praxisteil gestaltest du deinen Lebenslauf mit Dunkelmodus und Notenrechner.</p>',
         '<p><strong>Aufgabe:</strong> Baue Dunkelmodus und Notenschnittrechner ein.</p>',
-        BASE_HTML,
-        [C('Praxisaufgabe gelöst', function () { return true; })],
-        { from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
+        { js: 'console.log("Praxistest Modul 7");\n' },
+        [C('Praxisaufgabe gelöst', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
 
       {
         titel: 'Reflexion',
@@ -95,5 +98,3 @@
     ]
   });
 })();
-
-

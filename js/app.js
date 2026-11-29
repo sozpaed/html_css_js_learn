@@ -329,21 +329,41 @@
   }
 
   // Code retrieval & resolution for steps
-  function resolveStartCode(m, sIdx) {
-    var st = M[m].schritte[sIdx];
-    if (st.start !== undefined) return st.start;
-    
+      function resolveStartCode(m, sIdx, file) {
+    file = file || 'html';
+    var st = M[m] && M[m].schritte && M[m].schritte[sIdx];
+    if (!st) return '';
+
+    // 1. Explicit start code in step definition
+    if (st.start !== undefined) {
+      if (typeof st.start === 'object') {
+        if (st.start[file] !== undefined) return st.start[file];
+      } else if (file === 'html') {
+        return st.start;
+      }
+    }
+
+    // 2. Inherit from previous step in same module
     if (st.fromPrev && sIdx > 0) {
-      return getCode(m, sIdx - 1);
+      return getCode(m, sIdx - 1, file);
     }
+
+    // 3. Inherit from specific step index in same module
     if (st.from !== undefined) {
-      return getCode(m, st.from);
+      return getCode(m, st.from, file);
     }
+
+    // 4. Inherit from another module
     if (st.fromMod) {
       var targetMod = st.fromMod[0];
       var targetStep = st.fromMod[1];
-      return getCode(targetMod, targetStep);
+      return getCode(targetMod, targetStep, file);
     }
+
+    // Fallbacks if fresh without carryover
+    if (file === 'html') return '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Mein Lebenslauf</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Mein Lebenslauf</h1>\n  <script src="script.js"></script>\n</body>\n</html>';
+    if (file === 'css') return '/* Schreibe hier dein CSS */\nbody {\n  font-family: sans-serif;\n}\n';
+    if (file === 'js') return '// Schreibe hier dein JavaScript\nconsole.log("Willkommen!");\n';
     return '';
   }
 
@@ -352,7 +372,7 @@
     var k = 'code:' + key(m, sIdx) + (file !== 'html' ? ':' + file : '');
     var saved = get(k, null);
     if (saved !== null) return saved;
-    return resolveStartCode(m, sIdx);
+    return resolveStartCode(m, sIdx, file);
   }
 
   function setCode(m, sIdx, val, file) {
@@ -540,19 +560,26 @@
     $('#consoleLog').textContent = '';
   };
 
-  // Check Code Solution
+    // Check Code Solution
   $('#pruefen').onclick = function () {
     var st = step();
     if (!st || !st.checks) return;
 
-    var code = $('#editor').value;
-    var d = new DOMParser().parseFromString(code, 'text/html');
-    var ctx = { bilder: Object.keys(IMG) };
+    // Save current editor input before checking
+    setCode(curMod, curStep, $('#editor').value, currentFile);
+
+    var htmlCode = getCode(curMod, curStep, 'html');
+    var cssCode = getCode(curMod, curStep, 'css');
+    var jsCode = getCode(curMod, curStep, 'js');
+
+    var fullPreview = previewCode();
+    var d = new DOMParser().parseFromString(fullPreview, 'text/html');
+    var ctx = { bilder: Object.keys(IMG), html: htmlCode, css: cssCode, js: jsCode };
 
     var failed = [];
     st.checks.forEach(function (chk) {
       try {
-        var res = chk.test(d, code, ctx);
+        var res = chk.test(d, htmlCode, ctx);
         if (!res) failed.push(chk.text);
       } catch (err) {
         failed.push(chk.text + ' (Fehler: ' + err.message + ')');
@@ -574,8 +601,18 @@
     var st = step();
     if (!st || !st.loesung) return;
     if (confirm('Möchtest du die Musterlösung in deinen Editor einsetzen? Dein aktueller Code wird überschrieben.')) {
-      $('#editor').value = st.loesung;
-      setCode(curMod, curStep, st.loesung, currentFile);
+      if (typeof st.loesung === 'object') {
+        if (st.loesung.html !== undefined) setCode(curMod, curStep, st.loesung.html, 'html');
+        if (st.loesung.css !== undefined) setCode(curMod, curStep, st.loesung.css, 'css');
+        if (st.loesung.js !== undefined) setCode(curMod, curStep, st.loesung.js, 'js');
+      } else {
+        var targetFile = currentFile;
+        if (st.dateien && st.dateien.indexOf(currentFile) === -1) {
+          targetFile = st.dateien[0] || 'html';
+        }
+        setCode(curMod, curStep, st.loesung, targetFile);
+      }
+      $('#editor').value = getCode(curMod, curStep, currentFile);
       updateHl();
       updatePreview();
     }
@@ -584,9 +621,15 @@
   // Reset Step Code
   $('#reset').onclick = function () {
     if (confirm('Möchtest du den Code dieser Folie auf den Startzustand zurücksetzen?')) {
-      var startCode = resolveStartCode(curMod, curStep);
-      $('#editor').value = startCode;
-      setCode(curMod, curStep, startCode, currentFile);
+      var htmlStart = resolveStartCode(curMod, curStep, 'html');
+      var cssStart = resolveStartCode(curMod, curStep, 'css');
+      var jsStart = resolveStartCode(curMod, curStep, 'js');
+
+      setCode(curMod, curStep, htmlStart, 'html');
+      setCode(curMod, curStep, cssStart, 'css');
+      setCode(curMod, curStep, jsStart, 'js');
+
+      $('#editor').value = getCode(curMod, curStep, currentFile);
       updateHl();
       updatePreview();
     }

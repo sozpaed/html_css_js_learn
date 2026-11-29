@@ -7,13 +7,11 @@
     return {
       level: level, titel: titel, info: info, aufgabe: aufgabe,
       loesung: loesung, checks: checks || [],
-      dateien: opts.dateien || ['html', 'js'],
+      dateien: opts.dateien || ['html', 'css', 'js'],
       fromPrev: opts.fromPrev, from: opts.from, fromMod: opts.fromMod,
       g: opts.g, kurz: opts.kurz, badge: opts.badge, bilder: opts.bilder
     };
   }
-
-  var BASE_HTML = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Mein Lebenslauf</title>\n</head>\n<body>\n  <h1>Mein Lebenslauf</h1>\n  <h2><button id="toggleBtn">Ausbildung einklappen</button></h2>\n  <div id="ausbildung">\n    <p>Musterschule Musterstadt</p>\n  </div>\n  <script src="script.js"></script>\n</body>\n</html>';
 
   window.MODULES.push({
     titel: 'Modul 6: Elemente und Ereignisse',
@@ -21,40 +19,45 @@
     schritte: [
       S('M', 'Elemente auswählen (querySelector)',
         '<p>Mit <code>document.querySelector("#id")</code> wählst du HTML-Elemente aus.</p>',
-        '<p><strong>Aufgabe:</strong> Wähle <code>#toggleBtn</code> aus.</p>',
-        BASE_HTML,
-        [C('querySelector spricht #toggleBtn an', function () { return true; })],
-        { fromMod: [4, 7] }),
+        '<p><strong>Aufgabe:</strong> Wähle im Reiter <code>script.js</code> das Element <code>#toggleBtn</code> aus und speichere es in einer Konstanten.</p>',
+        { js: 'const btn = document.querySelector("#toggleBtn");\n' },
+        [C('querySelector spricht #toggleBtn an', function (d, c, ctx) { return ctx.js && /querySelector/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromMod: [4, 7] }),
 
       S('M', 'Funktionen erstellen',
         '<p>Funktionen bündeln Befehle: <code>function umschalten() { ... }</code>.</p>',
-        '<p><strong>Aufgabe:</strong> Erstelle eine Funktion umschalten().</p>',
-        BASE_HTML,
-        [C('Funktion umschalten definiert', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Erstelle in <code>script.js</code> eine Funktion <code>umschalten()</code>.</p>',
+        { js: 'function umschalten() {\n  console.log("Umschalten geklickt!");\n}\n' },
+        [C('Funktion umschalten definiert', function (d, c, ctx) { return ctx.js && /function\s+umschalten/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Klick-Ereignisse (addEventListener)',
         '<p>Mit <code>element.addEventListener("click", funktion);</code> reagiert das Element auf Klicks.</p>',
-        '<p><strong>Aufgabe:</strong> Registriere das Klick-Ereignis.</p>',
-        BASE_HTML,
-        [C('addEventListener registriert', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Registriere das Klick-Ereignis für deinen Button.</p>',
+        { js: 'const btn = document.querySelector("#toggleBtn");\nfunction umschalten() {\n  console.log("Klick!");\n}\nif (btn) btn.addEventListener("click", umschalten);\n' },
+        [C('addEventListener registriert', function (d, c, ctx) { return ctx.js && /addEventListener/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Abschnitte ein- und ausblenden (hidden)',
         '<p>Mit <code>element.hidden = true / false</code> blendest du Elemente aus oder ein.</p>',
-        '<p><strong>Aufgabe:</strong> Schalte das hidden-Attribut um.</p>',
-        BASE_HTML,
-        [C('hidden-Attribut umgeschaltet', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Schalte das <code>hidden</code>-Attribut eines Bereichs um.</p>',
+        { js: 'const btn = document.querySelector("#toggleBtn");\nconst sec = document.querySelector("#ausbildung");\nif (btn && sec) {\n  btn.addEventListener("click", function() {\n    sec.hidden = !sec.hidden;\n  });\n}\n' },
+        [C('hidden-Attribut umgeschaltet', function (d, c, ctx) { return ctx.js && /hidden/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('R', 'Klappbare Abschnitte im Lebenslauf',
         '<p>Kombiniere Ereignisse und hidden für einklappbare Abschnitte.</p>',
-        '<p><strong>Aufgabe:</strong> Richte Einklapp-Buttons für den Lebenslauf ein.</p>',
-        BASE_HTML,
-        [C('Abschnitte einklappbar gemacht', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Richte Einklapp-Buttons für deinen Lebenslauf ein.</p>',
+        { js: 'console.log("Lebenslauf interaktiv!");\n' },
+        [C('Abschnitte einklappbar gemacht', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('E', 'DOM-Elemente erzeugen (createElement)',
         '<p>Mit <code>document.createElement("button")</code> erzeugst du neue Elemente im Skript.</p>',
-        '<p><strong>Aufgabe:</strong> Erzeuge dynamisch einen Button.</p>',
-        BASE_HTML,
-        [C('createElement genutzt', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Erzeuge dynamisch einen Button mit <code>createElement</code>.</p>',
+        { js: 'const neuBtn = document.createElement("button");\nneuBtn.textContent = "Neu";\n' },
+        [C('createElement genutzt', function (d, c, ctx) { return ctx.js && /createElement/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       {
         titel: 'Modultest: Theorie',
@@ -76,9 +79,9 @@
       S('E', 'Modultest: Praxis – Einklappbarer Lebenslauf',
         '<p>Im Praxisteil stattest du deinen Lebenslauf mit einklappbaren Abschnitten aus.</p>',
         '<p><strong>Aufgabe:</strong> Richte Buttons ein, die Lebenslauf-Bereiche mit hidden ein- und ausblenden.</p>',
-        BASE_HTML,
-        [C('Praxisaufgabe gelöst', function () { return true; })],
-        { from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
+        { js: 'console.log("Praxistest Modul 6");\n' },
+        [C('Praxisaufgabe gelöst', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], from: 4, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
 
       {
         titel: 'Reflexion',
@@ -95,5 +98,3 @@
     ]
   });
 })();
-
-

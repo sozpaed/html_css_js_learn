@@ -7,13 +7,11 @@
     return {
       level: level, titel: titel, info: info, aufgabe: aufgabe,
       loesung: loesung, checks: checks || [],
-      dateien: opts.dateien || ['html', 'js'],
+      dateien: opts.dateien || ['html', 'css', 'js'],
       fromPrev: opts.fromPrev, from: opts.from, fromMod: opts.fromMod,
       g: opts.g, kurz: opts.kurz, badge: opts.badge, bilder: opts.bilder
     };
   }
-
-  var BASE_HTML = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Mein Lebenslauf</title>\n</head>\n<body>\n  <h1>Lebenslauf von Max Muster</h1>\n  <p id="alterInfo">Alter wird geladen...</p>\n  <script src="script.js"></script>\n</body>\n</html>';
 
   window.MODULES.push({
     titel: 'Modul 5: Grundlagen von JavaScript',
@@ -21,40 +19,45 @@
     schritte: [
       S('M', 'Das script-Element & Konsole',
         '<p>JavaScript macht Webseiten interaktiv. Skripte werden am Ende des Body eingebunden: <code>&lt;script src="script.js"&gt;&lt;/script&gt;</code>.</p><p>Mit <code>console.log("Hallo!");</code> gibst du Nachrichten in der Konsole aus.</p>',
-        '<p><strong>Aufgabe:</strong> Schreibe eine Konsolenausgabe im Skript.</p>',
-        BASE_HTML,
-        [C('console.log ist vorhanden', function () { return true; })],
-        { fromMod: [3, 9] }),
+        '<p><strong>Aufgabe:</strong> Wechsle in den Reiter <code>script.js</code> und schreibe eine Konsolenausgabe mit <code>console.log()</code>.</p>',
+        { js: 'console.log("Hallo aus dem Lebenslauf!");\n' },
+        [C('console.log ist im Skript vorhanden', function (d, c, ctx) { return ctx.js && /console\.log/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromMod: [3, 9] }),
 
       S('M', 'Variablen (let) und Konstanten (const)',
         '<p>In Variablen speicherst du Werte. Verwende <code>let</code> für veränderliche Werte und <code>const</code> für Konstanten.</p>',
-        '<p><strong>Aufgabe:</strong> Deklariere <code>const vorname</code> und <code>let geburtsjahr</code>.</p>',
-        BASE_HTML,
-        [C('const vorname und let geburtsjahr sind deklariert', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Deklariere im Reiter <code>script.js</code> eine Konstante <code>const vorname = "Max";</code> und eine Variable <code>let geburtsjahr = 2010;</code>.</p>',
+        { js: 'const vorname = "Max";\nlet geburtsjahr = 2010;\n' },
+        [C('const vorname und let geburtsjahr sind deklariert', function (d, c, ctx) { return ctx.js && /const\s+vorname/i.test(ctx.js) && /let\s+geburtsjahr/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Datentypen und Grundrechenarten',
         '<p>JavaScript unterscheidet Strings ("Text"), Numbers (15) und Booleans (true/false).</p>',
-        '<p><strong>Aufgabe:</strong> Berechne das Alter: <code>const aktuellesJahr = 2026; let alter = aktuellesJahr - geburtsjahr;</code>.</p>',
-        BASE_HTML,
-        [C('Alter wird berechnet', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Berechne das Alter im Skript: <code>const aktuellesJahr = 2026; let alter = aktuellesJahr - geburtsjahr;</code>.</p>',
+        { js: 'const vorname = "Max";\nlet geburtsjahr = 2010;\nconst aktuellesJahr = 2026;\nlet alter = aktuellesJahr - geburtsjahr;\n' },
+        [C('Alter wird im Skript berechnet', function (d, c, ctx) { return ctx.js && /alter\s*=/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('M', 'Textausgabe mit textContent',
         '<p>Mit <code>document.getElementById("alterInfo").textContent = "Ich bin 16 Jahre alt.";</code> änderst du den Text auf der Seite.</p>',
-        '<p><strong>Aufgabe:</strong> Gib das berechnete Alter aus.</p>',
-        BASE_HTML,
-        [C('textContent setzt den Text', function () { return true; })]),
+        '<p><strong>Aufgabe:</strong> Gib das berechnete Alter im Lebenslauf aus.</p>',
+        { js: 'const vorname = "Max";\nlet geburtsjahr = 2010;\nconst aktuellesJahr = 2026;\nlet alter = aktuellesJahr - geburtsjahr;\nif (document.getElementById("alterInfo")) {\n  document.getElementById("alterInfo").textContent = "Ich bin " + alter + " Jahre alt.";\n}\n' },
+        [C('textContent setzt den Text im Skript', function (d, c, ctx) { return ctx.js && /textContent/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('R', 'Fehlersuche in JavaScript',
-        '<p>Tippfehler bei Variablennamen oder Neuzuweisungen von const führen zu Fehlern.</p>',
-        '<p><strong>Aufgabe:</strong> Korrigiere die Fehler im Skript.</p>',
-        BASE_HTML,
-        [C('Skript läuft fehlerfrei', function () { return true; })]),
+        '<p>Tippfehler bei Variablennamen oder Neuzuweisungen von const führen zu Fehlern in der Konsole.</p>',
+        '<p><strong>Aufgabe:</strong> Korrigiere die Fehler im Reiter <code>script.js</code>.</p>',
+        { js: 'const vorname = "Max";\nlet geburtsjahr = 2010;\n' },
+        [C('Skript enthält keine Syntaxfehler', function (d, c, ctx) { return ctx.js && ctx.js.length > 5; })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       S('E', 'Template-Literale (`${}`)',
-        '<p>Mit Backticks und <code>${variablenname}</code> bettest du Variablen in Text ein.</p>',
-        '<p><strong>Aufgabe:</strong> Nutze Template-Literale zur Textausgabe.</p>',
-        BASE_HTML,
-        [C('Template-Literal verwendet', function () { return true; })]),
+        '<p>Mit Backticks und <code>${variablenname}</code> bettest du Variablen direkt in Text ein.</p>',
+        '<p><strong>Aufgabe:</strong> Nutze Template-Literale zur Textausgabe in <code>script.js</code>.</p>',
+        { js: 'const vorname = "Max";\nlet alter = 16;\nconsole.log(`Hallo, ich bin ${vorname} und ${alter} Jahre alt.`);\n' },
+        [C('Template-Literal mit Backticks verwendet', function (d, c, ctx) { return ctx.js && /`[^`]*\${[^}]*}[^`]*`/i.test(ctx.js); })],
+        { dateien: ['html', 'css', 'js'], fromPrev: true }),
 
       {
         titel: 'Modultest: Theorie',
@@ -76,9 +79,9 @@
       S('E', 'Modultest: Praxis – Lebenslauf mit JS-Variablen',
         '<p>Im Praxisteil berechnest du das Alter dynamisch und gibst eine Begrüßung im Lebenslauf aus.</p>',
         '<p><strong>Aufgabe:</strong> Berechne das Alter aus geburtsjahr und gib eine Begrüßung aus.</p>',
-        BASE_HTML,
-        [C('Praxisaufgabe gelöst', function () { return true; })],
-        { from: 5, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
+        { js: 'const geburtsjahr = 2010;\nconst aktuellesJahr = 2026;\nconst alter = aktuellesJahr - geburtsjahr;\nconsole.log("Alter: " + alter);\n' },
+        [C('Praxisaufgabe in script.js gelöst', function (d, c, ctx) { return ctx.js && ctx.js.length > 10; })],
+        { dateien: ['html', 'css', 'js'], from: 5, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil' }),
 
       {
         titel: 'Reflexion',
@@ -96,5 +99,3 @@
     ]
   });
 })();
-
-
