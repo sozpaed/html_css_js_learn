@@ -147,9 +147,10 @@
         <h3>Abschnitte im Modul</h3>
         <nav id="subNav" aria-label="Abschnitte im Modul"></nav>
       </div>
-      <div class="sub-nav-box" id="modulHilfeSidebarBox">
+      <div class="sub-nav-box" id="modulHilfeSidebarBox" hidden>
         <h3>📖 Modul-Hilfeseite</h3>
-        <button type="button" id="openSidebarHilfe" class="btn-side-hilfe">📖 Erklärungen & Spickzettel öffnen</button>
+        <button type="button" id="openSidebarHilfe" class="btn-side-hilfe">📖 Schritt-Hilfe anzeigen</button>
+        <button type="button" id="openAllHilfeBtn" class="btn-side-all-hilfe">📚 Alle Erklärungen (Spickzettel)</button>
       </div>
     </aside>
   </div>
@@ -168,6 +169,25 @@
   <script src="js/modul8.js"></script>
   <script src="js/modul9.js"></script>
   <script src="js/app.js"></script>
+
+  <!-- Modal for Full Cheat Sheet / All Explanations -->
+  <div id="allHilfeModal" class="modal-overlay" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2>📚 Gesamter Wissensspeicher & Nachschlagewerk</h2>
+          <p id="modalSubTitle">Alle Erklärungen, Fachbegriffe und Code-Muster im Überblick</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="btn-close-modal" title="Schließen">✕</button>
+      </div>
+      <div class="modal-search-bar">
+        <input type="text" id="modalSearchInput" placeholder="🔍 Nach Fachbegriff, Tag oder Eigenschaft suchen (z.B. p, color, let, addEventListener)...">
+        <div id="modalChapterFilter" class="modal-ch-filter"></div>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
 </body>
 </html>
 

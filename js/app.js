@@ -431,6 +431,155 @@
     $('#vorschau').srcdoc = previewCode();
   }
 
+  
+  // Hilfeseiten / Wissensspeicher Generator
+  function generateStepHilfe(mIdx, sIdx, st) {
+    if (!st) return '';
+    if (st.hilfe) return st.hilfe;
+
+    var mod = M[mIdx];
+    var title = st.titel || '';
+    var info = st.info || '';
+
+    var codeMatches = info.match(/<code>([\s\S]*?)<\/code>|<pre><code>([\s\S]*?)<\/code><\/pre>/gi) || [];
+    var codeSnippets = codeMatches.map(function(c) {
+      return c.replace(/<\/?pre>/gi, '').replace(/<\/?code>/gi, '');
+    });
+
+    var html = '<div class="hilfe-detail-card">';
+    html += '<h4>📖 Wissensspeicher: ' + title + '</h4>';
+    
+    html += '<div class="hilfe-section">';
+    html += '<h5>💡 Fachbegriffe & Erklärung</h5>';
+    html += '<div class="hilfe-info-text">' + info + '</div>';
+    html += '</div>';
+
+    if (codeSnippets.length > 0) {
+      html += '<div class="hilfe-section">';
+      html += '<h5>💻 Syntax & Code-Muster</h5>';
+      html += '<pre class="hilfe-code-box"><code>' + codeSnippets.join('\n') + '</code></pre>';
+      html += '</div>';
+    }
+
+    html += '<div class="hilfe-section">';
+    html += '<h5>⚙️ Schritt-für-Schritt Denk-Impuls</h5>';
+    html += '<ul>';
+    html += '<li><strong>Wo ansetzen?</strong> Wähle im Editor die richtige Stelle (z. B. im <code>head</code>, <code>body</code> oder <code>style.css</code>/<code>script.js</code>).</li>';
+    html += '<li><strong>Syntax beachten:</strong> Achte auf exakte Schreibweise, öffnende und schließende Tags bzw. Semikolons.</li>';
+    html += '<li><strong>Vorschau prüfen:</strong> Vergleiche deine Eingabe direkt im Vorschau-Fenster rechts.</li>';
+    html += '</ul>';
+    html += '</div>';
+
+    html += '<div class="hilfe-section hilfe-warning">';
+    html += '<h5>⚠️ Typische Stolpersteine & Debugging</h5>';
+    html += '<ul>';
+    html += '<li>Achte auf exakte Kleinbuchstaben bei HTML-Tags und CSS-Selektoren.</li>';
+    html += '<li>Vergiss keine Anführungszeichen <code>"..."</code> bei Attributwerten oder Strings.</li>';
+    html += '<li>Bei CSS: Jede Deklaration muss mit einem Semikolon <code>;</code> enden.</li>';
+    html += '<li>Bei JS: Prüfe das Konsole-Panel unter der Vorschau auf Fehlermeldungen!</li>';
+    html += '</ul>';
+    html += '</div>';
+
+    html += '<div style="margin-top:1rem;">';
+    html += '<button type="button" class="btn-all-hilfe-inline" onclick="window.openAllHilfeModal(' + mIdx + ')">📚 Gesamten Modul-Spickzettel (alle ' + (mod ? mod.schritte.length : 0) + ' Schritte) anzeigen</button>';
+    html += '</div>';
+
+    html += '</div>';
+    return html;
+  }
+
+  function generateAllModuleHilfe(mIdx, filterTerm) {
+    var mod = M[mIdx];
+    if (!mod) return '<p>Kein Modul ausgewählt.</p>';
+
+    filterTerm = (filterTerm || '').toLowerCase().trim();
+
+    var html = '<div class="all-hilfe-container">';
+    html += '<h3>Modul ' + (mIdx + 1) + ': ' + mod.titel + '</h3>';
+    html += '<p class="note">Alle Begriffserklärungen, Syntax-Muster und Vorlagen dieses Moduls auf einen Blick:</p>';
+
+    var count = 0;
+    mod.schritte.forEach(function(s, idx) {
+      if (s.reflexion || s.test) return;
+
+      var t = (s.titel || '').toLowerCase();
+      var inf = (s.info || '').toLowerCase();
+      var auf = (s.aufgabe || '').toLowerCase();
+
+      if (filterTerm && t.indexOf(filterTerm) === -1 && inf.indexOf(filterTerm) === -1 && auf.indexOf(filterTerm) === -1) {
+        return;
+      }
+
+      count++;
+      html += '<div class="card hilfe-step-item" style="margin-bottom:1rem; border-left: 4px solid var(--ch-color, #0284c7);">';
+      html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">';
+      html += '<h4 style="margin:0; color:#0f172a;">Schritt ' + (idx + 1) + ': ' + s.titel + '</h4>';
+      html += '<span class="badge ' + (s.level || 'M') + '">' + (GROUP_NAMES[gOf(s)] || s.level) + '</span>';
+      html += '</div>';
+      html += '<div>' + (s.info || '') + '</div>';
+      if (s.aufgabe) {
+        html += '<div style="margin-top:0.5rem; background:#fffbeb; padding:0.5rem; border-radius:4px; font-size:0.9rem;">' + s.aufgabe + '</div>';
+      }
+      html += '<button type="button" class="btn-secondary" style="margin-top:0.5rem; font-size:0.8rem; padding:0.3rem 0.6rem;" onclick="window.jumpToStep(' + mIdx + ',' + idx + ')">🎯 Zu dieser Aufgabe springen</button>';
+      html += '</div>';
+    });
+
+    if (count === 0) {
+      html += '<p class="note">Keine passenden Erklärungen für "' + filterTerm + '" gefunden.</p>';
+    }
+
+    html += '</div>';
+    return html;
+  }
+
+  function renderModalChapterFilter(activeModIdx) {
+    var container = $('#modalChapterFilter');
+    if (!container) return;
+    container.textContent = '';
+
+    M.forEach(function(mod, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'modal-ch-btn' + (idx === activeModIdx ? ' active' : '');
+      btn.setAttribute('data-mod', idx);
+      btn.textContent = 'Modul ' + (idx + 1);
+      btn.onclick = function() {
+        container.querySelectorAll('.modal-ch-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var input = $('#modalSearchInput');
+        renderModalBody(idx, input ? input.value : '');
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function renderModalBody(mIdx, query) {
+    var body = $('#modalBody');
+    if (body) {
+      body.innerHTML = generateAllModuleHilfe(mIdx, query);
+    }
+  }
+
+  window.openAllHilfeModal = function(mIdx) {
+    if (mIdx === undefined) mIdx = curMod;
+    var modal = $('#allHilfeModal');
+    if (!modal) return;
+    
+    modal.hidden = false;
+    renderModalChapterFilter(mIdx);
+    var input = $('#modalSearchInput'); renderModalBody(mIdx, input ? input.value : '');
+  };
+
+  window.closeAllHilfeModal = function() {
+    var modal = $('#allHilfeModal');
+    if (modal) modal.hidden = true;
+  };
+
+  window.jumpToStep = function(mIdx, sIdx) {
+    window.closeAllHilfeModal();
+    switchToModule(mIdx, sIdx);
+  };
+
   // Show Step
   function showStep() {
     var st = step();
@@ -891,6 +1040,66 @@
     if (!l) return;
     var keys = Object.keys(IMG);
     l.textContent = keys.length ? keys.join(', ') : 'keine';
+  }
+
+  
+  // Hilfe & Modal Event Listeners
+  var toggleHilfeBtn = $('#toggleHilfeBtn');
+  if (toggleHilfeBtn) {
+    toggleHilfeBtn.onclick = function() {
+      var hilfeBox = $('#hilfeContentBox');
+      if (!hilfeBox) return;
+      var isHidden = hilfeBox.hidden;
+      hilfeBox.hidden = !isHidden;
+      var arrow = $('#hilfeArrow');
+      if (arrow) arrow.textContent = !isHidden ? '▼' : '▲';
+    };
+  }
+
+  var openSidebarHilfe = $('#openSidebarHilfe');
+  if (openSidebarHilfe) {
+    openSidebarHilfe.onclick = function() {
+      if (viewMode !== 'mod') return;
+      $('#lernen').hidden = false;
+      $('#testSec').hidden = true;
+      $('#reflexion').hidden = true;
+      var hilfeBox = $('#hilfeContentBox');
+      if (hilfeBox) {
+        hilfeBox.hidden = false;
+        var arrow = $('#hilfeArrow');
+        if (arrow) arrow.textContent = '▲';
+      }
+      var toggleBox = $('#hilfeToggleBox');
+      if (toggleBox) toggleBox.scrollIntoView({ behavior: 'smooth' });
+    };
+  }
+
+  var openAllHilfeBtn = $('#openAllHilfeBtn');
+  if (openAllHilfeBtn) {
+    openAllHilfeBtn.onclick = function() {
+      window.openAllHilfeModal(curMod);
+    };
+  }
+
+  var closeModalBtn = $('#closeModalBtn');
+  if (closeModalBtn) {
+    closeModalBtn.onclick = window.closeAllHilfeModal;
+  }
+
+  var modalOverlay = $('#allHilfeModal');
+  if (modalOverlay) {
+    modalOverlay.onclick = function(e) {
+      if (e.target === modalOverlay) window.closeAllHilfeModal();
+    };
+  }
+
+  var modalSearchInput = $('#modalSearchInput');
+  if (modalSearchInput) {
+    modalSearchInput.oninput = function() {
+      var activeChBtn = $('#modalChapterFilter .modal-ch-btn.active');
+      var mIdx = activeChBtn ? parseInt(activeChBtn.getAttribute('data-mod'), 10) : curMod;
+      renderModalBody(mIdx, modalSearchInput.value);
+    };
   }
 
   // Initialization
