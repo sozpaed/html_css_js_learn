@@ -480,6 +480,19 @@
 
       $('#info').innerHTML = st.info || '';
       $('#aufgabe').innerHTML = st.aufgabe || '';
+      
+      // Render Hilfeseite / Wissensspeicher
+      var hilfeBody = $('#hilfeBody');
+      if (hilfeBody) {
+        hilfeBody.innerHTML = generateStepHilfe(curMod, curStep, st);
+      }
+      var hilfeBox = $('#hilfeContentBox');
+      if (hilfeBox) {
+        hilfeBox.hidden = true;
+        var arrow = $('#hilfeArrow');
+        if (arrow) arrow.textContent = '▼';
+      }
+
       $('#editor').value = getCode(curMod, curStep, 'html');
       $('#carry').hidden = !(st.fromPrev || st.from !== undefined || st.fromMod);
       $('#bildPanel').hidden = !st.bilder;

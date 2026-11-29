@@ -423,3 +423,92 @@ body[data-chapter="expert"] .folien-knöpfe button.done { background: #f3e8ff; c
 body[data-chapter="expert"] .folien-knöpfe button.done .chk-icon { color: #16a34a; }
 body[data-chapter="expert"] .folien-knöpfe button.done.active { background: #15803d; color: #ffffff; border: 2px solid #9333ea; }
 body[data-chapter="expert"] .folien-knöpfe button.done.active .chk-icon { color: #fef08a; }
+
+/* Hilfeseite & Wissensspeicher Styling */
+.hilfe-toggle-container { margin-bottom: 0.8rem; }
+.btn-toggle-hilfe {
+  width: 100%;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0.65rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.btn-toggle-hilfe:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
+.hilfe-card {
+  background: #f8fafc;
+  border-left: 5px solid var(--ch-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+}
+.hilfe-card h4 {
+  font-size: 1.05rem;
+  color: #1e293b;
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hilfe-card p { font-size: 0.92rem; color: #334155; line-height: 1.5; margin-bottom: 0.6rem; }
+.hilfe-card table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.88rem; }
+.hilfe-card th, .hilfe-card td { border: 1px solid #cbd5e1; padding: 0.5rem 0.75rem; text-align: left; }
+.hilfe-card th { background: #e2e8f0; color: #0f172a; font-weight: 700; }
+.hilfe-card td { background: #ffffff; }
+.hilfe-card pre {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  overflow-x: auto;
+  margin: 0.6rem 0;
+}
+.hilfe-card .tip-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-left: 4px solid #3b82f6;
+  padding: 0.61rem 0.85rem;
+  border-radius: 6px;
+  margin: 0.6rem 0;
+  font-size: 0.88rem;
+}
+.hilfe-card .error-box {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #ef4444;
+  padding: 0.61rem 0.85rem;
+  border-radius: 6px;
+  margin: 0.6rem 0;
+  font-size: 0.88rem;
+}
+.btn-side-hilfe {
+  width: 100%;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+.btn-side-hilfe:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #94a3b8;
+}
