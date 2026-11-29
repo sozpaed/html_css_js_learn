@@ -9,8 +9,8 @@ Eine interaktive, statische Lernplattform für das Fach Informatik in der Sekund
 Die Plattform wurde auf Basis moderner informatikdidaktischer Prinzipien und der **GI-Bildungsstandards Informatik 2025** entwickelt:
 
 1. **Selbstgesteuertes Lernen (SGL) & Scaffolding**:
-   - **Wissensspeicher auf jeder Folie**: Aufklappbare Schritt-Hilfen mit Fachbegriffen, Namensherleitungen (z. B. `p` = *paragraph*, `src` = *source*) und konkreten Debugging-Tipps.
-   - **Modul-Spickzettel (Gesamtregister)**: Durchsuchbare Übersicht aller Begriffserklärungen und Syntax-Muster eines Moduls inklusive Direkt-Navigation zu Aufgaben.
+   - **Aufgabenspezifische Schritt-Hilfen**: Aufklappbare Hilfen mit Fachbegriffen, Namensherleitungen (z. B. `p` = *paragraph*, `src` = *source*) und konkreten Debugging-Tipps.
+   - **Eigenständiges Nachschlagewerk (`wissensspeicher.html`)**: Öffnet sich auf Wunsch in einem **neuen Tab** (damit der Editor unblockiert bleibt). Enthält alle Erklärungen aller Module, ein Suchfeld für Fachbegriffe sowie ein Kapitel zum **Zusammenspiel von HTML, CSS und JavaScript**.
 2. **PRIMM-Modell & Use-Modify-Create**:
    - Die Aufgaben folgen dem Ablauf *Predict → Run → Investigate → Modify → Make*. Lernende untersuchen vorgegebenen Code, beheben eingebaute Fehler (R-Niveau) und erstellen schrittweise eigene Erweiterungen.
 3. **Dreistufige Binnendifferenzierung**:
@@ -75,8 +75,9 @@ Warum Testumgebungen und Abhängigkeiten nicht in das öffentliche Repository ei
 
 ```text
 .
-├── index.html                  # Benutzeroberfläche (Dashboard, Editor & Vorschau)
-├── README.md                   # Diese Projektdokumentation
+├── index.html                  # Hauptoberfläche (Dashboard, Editor & Live-Vorschau)
+├── wissensspeicher.html        # Eigenständiger Wissensspeicher & Spickzettel (öffnet in neuem Tab)
+├── README.md                   # Technische und didaktische Projektdokumentation
 ├── ToDo.md                     # Vollständig abgearbeiteter Entwicklungsplan
 ├── Schueleranleitung.md        # 1-seitige Kurzanleitung für Schülerinnen & Schüler
 ├── css/

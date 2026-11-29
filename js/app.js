@@ -481,104 +481,18 @@
     html += '</div>';
 
     html += '<div style="margin-top:1rem;">';
-    html += '<button type="button" class="btn-all-hilfe-inline" onclick="window.openAllHilfeModal(' + mIdx + ')">📚 Gesamten Modul-Spickzettel (alle ' + (mod ? mod.schritte.length : 0) + ' Schritte) anzeigen</button>';
+    html += '<button type="button" class="btn-all-hilfe-inline" onclick="window.openWissensspeicher(' + mIdx + ')">📚 Gesamten Modul-Spickzettel (alle ' + (mod ? mod.schritte.length : 0) + ' Schritte) anzeigen</button>';
     html += '</div>';
 
     html += '</div>';
     return html;
   }
 
-  function generateAllModuleHilfe(mIdx, filterTerm) {
-    var mod = M[mIdx];
-    if (!mod) return '<p>Kein Modul ausgewählt.</p>';
-
-    filterTerm = (filterTerm || '').toLowerCase().trim();
-
-    var html = '<div class="all-hilfe-container">';
-    html += '<h3>Modul ' + (mIdx + 1) + ': ' + mod.titel + '</h3>';
-    html += '<p class="note">Alle Begriffserklärungen, Syntax-Muster und Vorlagen dieses Moduls auf einen Blick:</p>';
-
-    var count = 0;
-    mod.schritte.forEach(function(s, idx) {
-      if (s.reflexion || s.test) return;
-
-      var t = (s.titel || '').toLowerCase();
-      var inf = (s.info || '').toLowerCase();
-      var auf = (s.aufgabe || '').toLowerCase();
-
-      if (filterTerm && t.indexOf(filterTerm) === -1 && inf.indexOf(filterTerm) === -1 && auf.indexOf(filterTerm) === -1) {
-        return;
-      }
-
-      count++;
-      html += '<div class="card hilfe-step-item" style="margin-bottom:1rem; border-left: 4px solid var(--ch-color, #0284c7);">';
-      html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">';
-      html += '<h4 style="margin:0; color:#0f172a;">Schritt ' + (idx + 1) + ': ' + s.titel + '</h4>';
-      html += '<span class="badge ' + (s.level || 'M') + '">' + (GROUP_NAMES[gOf(s)] || s.level) + '</span>';
-      html += '</div>';
-      html += '<div>' + (s.info || '') + '</div>';
-      if (s.aufgabe) {
-        html += '<div style="margin-top:0.5rem; background:#fffbeb; padding:0.5rem; border-radius:4px; font-size:0.9rem;">' + s.aufgabe + '</div>';
-      }
-      html += '<button type="button" class="btn-secondary" style="margin-top:0.5rem; font-size:0.8rem; padding:0.3rem 0.6rem;" onclick="window.jumpToStep(' + mIdx + ',' + idx + ')">🎯 Zu dieser Aufgabe springen</button>';
-      html += '</div>';
-    });
-
-    if (count === 0) {
-      html += '<p class="note">Keine passenden Erklärungen für "' + filterTerm + '" gefunden.</p>';
-    }
-
-    html += '</div>';
-    return html;
-  }
-
-  function renderModalChapterFilter(activeModIdx) {
-    var container = $('#modalChapterFilter');
-    if (!container) return;
-    container.textContent = '';
-
-    M.forEach(function(mod, idx) {
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'modal-ch-btn' + (idx === activeModIdx ? ' active' : '');
-      btn.setAttribute('data-mod', idx);
-      btn.textContent = 'Modul ' + (idx + 1);
-      btn.onclick = function() {
-        container.querySelectorAll('.modal-ch-btn').forEach(function(b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        var input = $('#modalSearchInput');
-        renderModalBody(idx, input ? input.value : '');
-      };
-      container.appendChild(btn);
-    });
-  }
-
-  function renderModalBody(mIdx, query) {
-    var body = $('#modalBody');
-    if (body) {
-      body.innerHTML = generateAllModuleHilfe(mIdx, query);
-    }
-  }
-
-  window.openAllHilfeModal = function(mIdx) {
-    if (mIdx === undefined) mIdx = curMod;
-    var modal = $('#allHilfeModal');
-    if (!modal) return;
-    
-    modal.hidden = false;
-    renderModalChapterFilter(mIdx);
-    var input = $('#modalSearchInput'); renderModalBody(mIdx, input ? input.value : '');
+  window.openWissensspeicher = function(mIdx) {
+    var targetMod = (mIdx !== undefined) ? (mIdx + 1) : (curMod + 1);
+    window.open('wissensspeicher.html?mod=' + targetMod, '_blank');
   };
-
-  window.closeAllHilfeModal = function() {
-    var modal = $('#allHilfeModal');
-    if (modal) modal.hidden = true;
-  };
-
-  window.jumpToStep = function(mIdx, sIdx) {
-    window.closeAllHilfeModal();
-    switchToModule(mIdx, sIdx);
-  };
+  window.openAllHilfeModal = window.openWissensspeicher;
 
   // Show Step
   function showStep() {
@@ -1077,7 +991,7 @@
   var openAllHilfeBtn = $('#openAllHilfeBtn');
   if (openAllHilfeBtn) {
     openAllHilfeBtn.onclick = function() {
-      window.openAllHilfeModal(curMod);
+      window.openWissensspeicher(curMod);
     };
   }
 

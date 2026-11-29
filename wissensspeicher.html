@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wissensspeicher & Nachschlagewerk – HTML, CSS & JavaScript</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: #f8fafc; color: #0f172a; padding-bottom: 3rem; }
+    .ws-header { background: #0f172a; color: #ffffff; padding: 2rem 1.5rem 1.5rem; text-align: center; border-bottom: 4px solid #0284c7; }
+    .ws-header h1 { font-size: 2rem; margin-bottom: 0.5rem; font-weight: 800; color: #ffffff; }
+    .ws-header p { color: #94a3b8; font-size: 1.05rem; max-width: 800px; margin: 0 auto; }
+    
+    .ws-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+    
+    /* Search & Filter Bar */
+    .ws-controls { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 1.25rem; margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .ws-search-input { width: 100%; padding: 0.75rem 1.25rem; font-size: 1.05rem; border: 2px solid #cbd5e1; border-radius: 8px; outline: none; transition: border-color 0.2s; }
+    .ws-search-input:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+    
+    .ws-filter-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; justify-content: center; }
+    .ws-tab-btn { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; color: #334155; transition: all 0.2s; }
+    .ws-tab-btn:hover { background: #e2e8f0; }
+    .ws-tab-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; box-shadow: 0 2px 4px rgba(2,132,199,0.3); }
+    
+    /* Concept Overview Card */
+    .ws-concept-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; border-radius: 12px; padding: 1.75rem; margin-bottom: 2.5rem; box-shadow: 0 10px 25px -5px rgba(15,23,42,0.25); border: 1px solid #334155; }
+    .ws-concept-card h2 { font-size: 1.5rem; color: #38bdf8; margin-bottom: 1rem; border-bottom: 2px solid #334155; padding-bottom: 0.5rem; }
+    .ws-tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
+    @media (max-width: 850px) { .ws-tri-grid { grid-template-columns: 1fr; } }
+    .ws-tri-box { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.1); }
+    .ws-tri-box.html-box { border-top: 4px solid #e34f26; }
+    .ws-tri-box.css-box { border-top: 4px solid #0284c7; }
+    .ws-tri-box.js-box { border-top: 4px solid #eab308; }
+    .ws-tri-box h3 { font-size: 1.15rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+    .ws-tri-box p { font-size: 0.92rem; color: #cbd5e1; line-height: 1.5; }
+    
+    /* Module Sections */
+    .ws-mod-block { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 2rem; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+    .ws-mod-header { padding: 1.25rem 1.5rem; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .ws-mod-header.ch-html { background: #e34f26; }
+    .ws-mod-header.ch-css { background: #0284c7; }
+    .ws-mod-header.ch-js { background: #eab308; color: #0f172a; }
+    .ws-mod-header.ch-expert { background: #9333ea; }
+    .ws-mod-header h2 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+    .ws-mod-badge { background: rgba(255,255,255,0.25); padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+    
+    .ws-mod-body { padding: 1.5rem; }
+    .ws-step-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
+    .ws-step-card h3 { font-size: 1.1rem; color: #0f172a; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
+    .ws-badge-lvl { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; }
+    .ws-badge-lvl.M { background: #e0f2fe; color: #0369a1; }
+    .ws-badge-lvl.R { background: #fef3c7; color: #b45309; }
+    .ws-badge-lvl.E { background: #fce7f3; color: #be185d; }
+    
+    .ws-info-box { font-size: 0.95rem; line-height: 1.6; color: #334155; margin-bottom: 0.75rem; }
+    .ws-code-block { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 6px; font-family: Consolas, Monaco, "Courier New", monospace; font-size: 0.9rem; overflow-x: auto; margin: 0.75rem 0; line-height: 1.4; }
+    .ws-warning-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.9rem; color: #991b1b; margin-top: 0.75rem; }
+    .ws-task-preview { background: #fffbeb; border: 1px solid #fde68a; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; color: #78350f; margin-top: 0.75rem; }
+    
+    .ws-back-top { position: fixed; bottom: 2rem; right: 2rem; background: #0f172a; color: #ffffff; border: none; padding: 0.75rem 1.25rem; border-radius: 30px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s; }
+    .ws-back-top:hover { background: #0284c7; transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+
+  <header class="ws-header">
+    <h1>📖 Gesamter Wissensspeicher & Nachschlagewerk</h1>
+    <p>Das Nachschlagewerk für dein Webprojekt: Alle Erklärungen, Fachbegriffe, Code-Muster und die Zusammenhänge von HTML, CSS und JavaScript auf einen Blick.</p>
+  </header>
+
+  <div class="ws-container">
+
+    <!-- Controls: Search & Chapter Filter -->
+    <div class="ws-controls">
+      <input type="text" id="wsSearchInput" class="ws-search-input" placeholder="🔍 Nach Fachbegriff, Tag oder Eigenschaft suchen (z.B. p, color, let, addEventListener, margin)..." autocomplete="off">
+      <div class="ws-filter-tabs" id="wsFilterTabs">
+        <button type="button" class="ws-tab-btn active" data-mod="all">Alle Module</button>
+        <button type="button" class="ws-tab-btn" data-mod="concept">🌐 Zusammenspiel (System)</button>
+        <button type="button" class="ws-tab-btn" data-mod="0">Modul 1 (HTML-Basis)</button>
+        <button type="button" class="ws-tab-btn" data-mod="1">Modul 2 (Listen/Tabellen)</button>
+        <button type="button" class="ws-tab-btn" data-mod="2">Modul 3 (Verweise)</button>
+        <button type="button" class="ws-tab-btn" data-mod="3">Modul 4 (CSS-Design)</button>
+        <button type="button" class="ws-tab-btn" data-mod="4">Modul 5 (JS-Basics)</button>
+        <button type="button" class="ws-tab-btn" data-mod="5">Modul 6 (Events)</button>
+        <button type="button" class="ws-tab-btn" data-mod="6">Modul 7 (Rechner)</button>
+        <button type="button" class="ws-tab-btn" data-mod="7">Modul 8 (Formulare)</button>
+        <button type="button" class="ws-tab-btn" data-mod="8">Modul 9 (Wahlprojekte)</button>
+      </div>
+    </div>
+
+    <!-- Concept Card: The Intersection of HTML, CSS, JS -->
+    <div class="ws-concept-card" id="wsConceptSection">
+      <h2>🌐 Das Zusammenspiel von HTML, CSS und JavaScript im Webprojekt</h2>
+      <p>Eine moderne Webseite verbindet drei verschiedene Sprachen zu einem Gesamtsystem. Jede Sprache erfüllt dabei eine genau definierte Rolle:</p>
+      
+      <div class="ws-tri-grid">
+        <div class="ws-tri-box html-box">
+          <h3><span style="color:#e34f26;">HTML</span> – Struktur & Inhalt</h3>
+          <p><strong>Die Knochen der Webseite:</strong> HTML definiert, <em>welche Inhalte</em> auf der Seite stehen (Überschriften, Absätze, Bilder, Tabellen, Buttons). Baut das Gerüst auf.</p>
+          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#fed7aa;">
+            &lt;h1 id="titel"&gt;Max Muster&lt;/h1&gt;<br>
+            &lt;button id="btn"&gt;Farbe ändern&lt;/button&gt;
+          </div>
+        </div>
+        
+        <div class="ws-tri-box css-box">
+          <h3><span style="color:#38bdf8;">CSS</span> – Gestaltung & Layout</h3>
+          <p><strong>Die Kleidung der Webseite:</strong> CSS bestimmt das <em>Aussehen</em> (Farben, Schriftgrößen, Abstände, Dunkelmodus). Spricht HTML-Elemente über Selektoren an.</p>
+          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#bae6fd;">
+            #titel { color: #0284c7; font-size: 24px; }<br>
+            .dark-mode { background: #1e293b; }
+          </div>
+        </div>
+
+        <div class="ws-tri-box js-box">
+          <h3><span style="color:#fde047;">JavaScript</span> – Verhalten & Dynamik</h3>
+          <p><strong>Das Gehirn der Webseite:</strong> JS bringt <em>Interaktivität</em>. Es reagiert auf Klicks, führt Berechnungen durch und verändert HTML-Inhalte oder CSS-Klassen live.</p>
+          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#fef08a;">
+            let btn = document.querySelector("#btn");<br>
+            btn.addEventListener("click", umschalten);
+          </div>
+        </div>
+      </div>
+      
+      <div style="margin-top: 1.25rem; background: rgba(255,255,255,0.08); padding: 1rem; border-radius: 8px; border-left: 4px solid #38bdf8; font-size: 0.93rem;">
+        <strong>🔗 Die Brücke zwischen den Sprachen:</strong><br>
+        HTML erzeugt Elemente mit Attribute-Schlüsseln wie <code>id="abschnitt1"</code> oder <code>class="wichtig"</code>. CSS verwendet diese Namen als Selektoren (<code>#abschnitt1</code> oder <code>.wichtig</code>), um sie zu gestalten. JavaScript nutzt <code>document.querySelector("#abschnitt1")</code>, um die Elemente im Browser auszuwählen und live anzupassen!
+      </div>
+    </div>
+
+    <!-- Modules Container (Rendered dynamically or static for reliability) -->
+    <div id="wsModulesContainer"></div>
+
+  </div>
+
+  <button type="button" class="ws-back-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Nach oben</button>
+
+  <script src="js/modul1.js"></script>
+  <script src="js/modul2.js"></script>
+  <script src="js/modul3.js"></script>
+  <script src="js/modul4.js"></script>
+  <script src="js/modul5.js"></script>
+  <script src="js/modul6.js"></script>
+  <script src="js/modul7.js"></script>
+  <script src="js/modul8.js"></script>
+  <script src="js/modul9.js"></script>
+
+  <script>
+    (function() {
+      'use strict';
+      
+      var M = window.MODULES || [];
+      var container = document.getElementById('wsModulesContainer');
+      var searchInput = document.getElementById('wsSearchInput');
+      var filterTabs = document.getElementById('wsFilterTabs');
+      var conceptSection = document.getElementById('wsConceptSection');
+      
+      var CHAPTER_CLASSES = ['ch-html', 'ch-html', 'ch-html', 'ch-css', 'ch-js', 'ch-js', 'ch-js', 'ch-js', 'ch-expert'];
+      var GROUP_NAMES = { 'M': 'M - Grundlagen', 'R': 'R - Zusammenführung', 'E': 'E - Erweiterungen', 'T1': 'Modultest: Theorie', 'T2': 'Modultest: Praxis', 'X': 'Reflexion' };
+      
+      function renderAllModules(filterTerm, activeModFilter) {
+        container.innerHTML = '';
+        filterTerm = (filterTerm || '').toLowerCase().trim();
+        
+        var totalMatches = 0;
+        
+        M.forEach(function(mod, mIdx) {
+          if (activeModFilter !== 'all' && activeModFilter !== 'concept' && parseInt(activeModFilter, 10) !== mIdx) {
+            return;
+          }
+          
+          var modBlock = document.createElement('div');
+          modBlock.className = 'ws-mod-block';
+          modBlock.id = 'mod-block-' + mIdx;
+          
+          var chClass = CHAPTER_CLASSES[mIdx] || 'ch-html';
+          
+          var headerHtml = '<div class="ws-mod-header ' + chClass + '">';
+          headerHtml += '<h2>Modul ' + (mIdx + 1) + ': ' + mod.titel + '</h2>';
+          headerHtml += '<span class="ws-mod-badge">' + (mod.schritte ? mod.schritte.length : 0) + ' Aufgaben</span>';
+          headerHtml += '</div>';
+          
+          var bodyHtml = '<div class="ws-mod-body">';
+          var matchCount = 0;
+          
+          (mod.schritte || []).forEach(function(s, sIdx) {
+            if (s.reflexion || s.test) return;
+            
+            var t = (s.titel || '').toLowerCase();
+            var inf = (s.info || '').toLowerCase();
+            var auf = (s.aufgabe || '').toLowerCase();
+            
+            if (filterTerm && t.indexOf(filterTerm) === -1 && inf.indexOf(filterTerm) === -1 && auf.indexOf(filterTerm) === -1) {
+              return;
+            }
+            
+            matchCount++;
+            totalMatches++;
+            
+            bodyHtml += '<div class="ws-step-card" id="step-' + mIdx + '-' + sIdx + '">';
+            bodyHtml += '<h3><span>Schritt ' + (sIdx + 1) + ': ' + s.titel + '</span><span class="ws-badge-lvl ' + (s.level || 'M') + '">' + (GROUP_NAMES[s.level] || s.level || 'Grundlage') + '</span></h3>';
+            bodyHtml += '<div class="ws-info-box">' + (s.info || '') + '</div>';
+            
+            if (s.aufgabe) {
+              bodyHtml += '<div class="ws-task-preview"><strong>Konkrete Aufgabenstellung:</strong> ' + s.aufgabe + '</div>';
+            }
+            bodyHtml += '</div>';
+          });
+          
+          bodyHtml += '</div>';
+          modBlock.innerHTML = headerHtml + bodyHtml;
+          
+          if (matchCount > 0 || !filterTerm) {
+            container.appendChild(modBlock);
+          }
+        });
+        
+        if (totalMatches === 0 && filterTerm) {
+          container.innerHTML = '<div style="text-align:center; padding:3rem; background:#fff; border-radius:12px; border:1px solid #cbd5e1;"><p style="font-size:1.2rem; color:#64748b;">Keine Erklärungen oder Fachbegriffe für "<strong>' + filterTerm + '</strong>" gefunden.</p><p style="color:#94a3b8;">Versuche Begriffe wie <code>p</code>, <code>color</code>, <code>let</code>, <code>margin</code> oder <code>querySelector</code>.</p></div>';
+        }
+      }
+      
+      // Parse URL Parameter ?mod=X
+      function getUrlMod() {
+        var params = new URLSearchParams(window.location.search);
+        var modParam = params.get('mod');
+        if (modParam !== null) {
+          var val = parseInt(modParam, 10);
+          if (!isNaN(val) && val >= 1 && val <= 9) {
+            return (val - 1).toString();
+          }
+        }
+        return 'all';
+      }
+      
+      var initialModFilter = getUrlMod();
+      
+      // Highlight initial active tab
+      var activeTab = filterTabs.querySelector('[data-mod="' + initialModFilter + '"]');
+      if (activeTab) {
+        filterTabs.querySelectorAll('.ws-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        activeTab.classList.add('active');
+      }
+      
+      if (initialModFilter === 'concept') {
+        conceptSection.scrollIntoView({ behavior: 'smooth' });
+      }
+      
+      renderAllModules('', initialModFilter);
+      
+      // Search Event
+      searchInput.addEventListener('input', function() {
+        var activeBtn = filterTabs.querySelector('.ws-tab-btn.active');
+        var modFilter = activeBtn ? activeBtn.getAttribute('data-mod') : 'all';
+        renderAllModules(searchInput.value, modFilter);
+      });
+      
+      // Filter Tabs Event
+      filterTabs.addEventListener('click', function(e) {
+        var btn = e.target.closest('.ws-tab-btn');
+        if (!btn) return;
+        
+        filterTabs.querySelectorAll('.ws-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        
+        var modFilter = btn.getAttribute('data-mod');
+        
+        if (modFilter === 'concept') {
+          conceptSection.style.display = 'block';
+          conceptSection.scrollIntoView({ behavior: 'smooth' });
+          renderAllModules(searchInput.value, 'all');
+        } else {
+          conceptSection.style.display = 'block';
+          renderAllModules(searchInput.value, modFilter);
+          if (modFilter !== 'all') {
+            var targetBlock = document.getElementById('mod-block-' + modFilter);
+            if (targetBlock) targetBlock.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+      
+    })();
+  </script>
+</body>
+</html>
