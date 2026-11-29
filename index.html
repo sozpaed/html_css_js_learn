@@ -8,72 +8,151 @@
 </head>
 <body>
   <a class="skip" href="#main">Zum Inhalt springen</a>
+  
   <header>
-    <h1>Mein Lebenslauf im Web</h1>
-    <p>Lernpfad HTML · CSS · JavaScript</p>
+    <div class="header-content">
+      <h1>Mein Lebenslauf im Web</h1>
+      <p>Lernpfad HTML · CSS · JavaScript</p>
+    </div>
+    <nav id="topNav" aria-label="Hauptnavigation Module"></nav>
   </header>
+
   <div class="layout">
-    <aside>
-      <p><label for="nachname">Dein Nachname (für den Dateinamen, ohne Leerzeichen)</label>
-      <input id="nachname" autocomplete="off"></p>
-      <nav id="nav" aria-label="Lernpfad"></nav>
-    </aside>
     <main id="main" tabindex="-1">
-      <p class="mod" id="modTitle"></p>
-      <p><span id="level" class="badge"></span></p>
-      <h2 id="stepTitle"></h2>
-      <section id="lernen">
-        <div id="info" class="card"></div>
-        <div id="aufgabe" class="card task"></div>
-        <div class="work">
-          <div>
-            <label for="editor"><strong>Dein Code</strong></label>
-            <div class="ed"><pre id="hl" aria-hidden="true"><code id="hlcode"></code></pre><textarea id="editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
-            <p id="carry" class="note" hidden>↻ Dein bisheriger Lebenslauf ist übernommen. Alles Bisherige aus diesem Modul bleibt Teil der Prüfung.</p>
-            <div id="bildPanel" class="card" hidden>
-              <p><label for="bildInput"><strong>Eigenes Bild laden</strong></label> (bleibt in diesem Browser, wird nirgendwo hochgeladen)</p>
-              <input type="file" id="bildInput" accept="image/*">
-              <p id="bildInfo" class="note" role="status"></p>
-              <p>Bildnamen für <code>src</code>: <span id="bildListe"></span> <button type="button" id="bildLoeschen">Meine Bilder löschen</button></p>
-            </div>
+      
+      <!-- Dashboard Section -->
+      <section id="dashboardSec">
+        <div class="dash-header">
+          <div class="dash-header-text">
+            <h2>Übersicht deines Lernfortschritts</h2>
+            <p class="dash-intro">Wähle ein Modul aus oder verfolge deinen Bearbeitungsstand über alle Module hinweg.</p>
           </div>
-          <div>
-            <p><strong id="vl">Vorschau</strong></p>
-            <iframe id="vorschau" title="Vorschau deiner Seite" sandbox="allow-popups allow-downloads"></iframe>
+          <div class="user-box-dash">
+            <label for="nachnameDash"><strong>Dein Nachname</strong> (für Abgabe-Dateien)</label>
+            <input id="nachnameDash" autocomplete="off" placeholder="Muster">
           </div>
         </div>
-        <p class="buttons">
-          <button type="button" id="pruefen">Prüfen</button>
-          <button type="button" id="zeigen">Musterlösung</button>
-          <button type="button" id="download">Datei speichern</button>
-          <button type="button" id="reset">Zurücksetzen</button>
-        </p>
-        <p id="dname" class="note"></p>
-        <p id="status" role="status" aria-live="polite"></p>
-        <ul id="ergebnis" class="checks"></ul>
-        <details id="loesung"><summary>Musterlösung (versuche es zuerst allein!)</summary>
-          <pre><code id="loesungCode"></code></pre></details>
+        <div id="dashboardGrid" class="dash-chapters-container"></div>
       </section>
-      <section id="testSec" hidden>
-        <p class="card">Beantworte alle Fragen. Ab 75 % richtig ist der Test bestanden.</p>
-        <form id="testForm" onsubmit="return false"></form>
-        <p><button type="button" id="auswerten">Auswerten</button></p>
-        <div id="testErg" role="status" aria-live="polite"></div>
+
+      <!-- Module Content Section -->
+      <section id="modulSec" hidden>
+        <div class="mod-header">
+          <p class="mod" id="modTitle"></p>
+          <span id="level" class="badge"></span>
+          <h2 id="stepTitle"></h2>
+        </div>
+
+        <div id="lernen">
+          <div id="info" class="card"></div>
+          <div id="aufgabe" class="card task"></div>
+          
+          <div class="work">
+            <div class="editor-container">
+              <div class="editor-header">
+                <strong>Dein Code</strong>
+                <div id="fileTabs" class="file-tabs" hidden>
+                  <button type="button" class="tab-btn active" data-file="html">index.html</button>
+                  <button type="button" class="tab-btn" data-file="css">style.css</button>
+                  <button type="button" class="tab-btn" data-file="js">script.js</button>
+                </div>
+              </div>
+              <div class="ed">
+                <pre id="hl" aria-hidden="true"><code id="hlcode"></code></pre>
+                <textarea id="editor" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+              </div>
+              <p id="carry" class="note" hidden>↻ Dein bisheriger Lebenslauf ist übernommen. Alles Bisherige aus diesem Modul bleibt Teil der Prüfung.</p>
+              
+              <div id="bildPanel" class="card" hidden>
+                <p><label for="bildInput"><strong>Eigenes Bild laden</strong></label> (bleibt lokal im Browser)</p>
+                <input type="file" id="bildInput" accept="image/*">
+                <p id="bildInfo" class="note" role="status"></p>
+                <p>Bildnamen für <code>src</code>: <span id="bildListe"></span> <button type="button" id="bildLoeschen">Meine Bilder löschen</button></p>
+              </div>
+            </div>
+            
+            <div class="preview-container">
+              <p><strong id="vl">Vorschau</strong></p>
+              <iframe id="vorschau" title="Vorschau deiner Seite" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+              <div id="consolePanel" class="card console" hidden>
+                <div class="console-header">
+                  <strong>Konsole (JavaScript-Ausgabe)</strong>
+                  <button type="button" id="clearConsole">Leeren</button>
+                </div>
+                <div id="consoleLog"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Modultest Theorie -->
+        <div id="testSec" class="card" hidden>
+          <h3>Modultest: Theorieteil</h3>
+          <p class="note">Beantworte die Fragen zum Modul. Mindestens 75 % zum Bestehen erforderlich.</p>
+          <div id="testFragen"></div>
+          <div id="testErgebnis" class="note" hidden role="status"></div>
+          <div class="buttons-test">
+            <button type="button" id="testAbgeben" class="btn-primary">Test auswerten</button>
+            <button type="button" id="testSave" class="btn-secondary">Datei speichern (Theorietest)</button>
+          </div>
+        </div>
+
+        <!-- Section: Reflexion -->
+        <div id="reflexion" class="card" hidden>
+          <h3>Selbstreflexion – „Ich kann…“</h3>
+          <p class="note">Schätze dein Können für die Lernziele dieses Moduls ein. Deine Einschätzung wird gespeichert.</p>
+          <div id="reflexionForm"></div>
+          <div class="buttons-refl">
+            <button type="button" id="reflSave" class="btn-primary">Datei speichern (Reflexion)</button>
+          </div>
+        </div>
+
+        <!-- Control Bar for Steps & Actions -->
+        <div class="control-bar">
+          <div class="step-nav">
+            <button type="button" id="prevStep" title="Vorherige Folie">← Zurück</button>
+            <div id="folienKnöpfe" class="folien-knöpfe"></div>
+            <button type="button" id="nextStep" title="Nächste Folie">Weiter →</button>
+          </div>
+          <div class="action-buttons">
+            <button type="button" id="pruefen" class="btn-action">Prüfen</button>
+            <button type="button" id="zeigen" class="btn-secondary">Musterlösung</button>
+            <button type="button" id="download" class="btn-secondary">Datei speichern</button>
+            <button type="button" id="reset" class="btn-danger">Zurücksetzen</button>
+          </div>
+        </div>
+
       </section>
-      <section id="reflexion" hidden>
-        <div id="reflItems"></div>
-        <p><label for="reflA">Diese Punkte haben mein Interesse geweckt:</label>
-        <textarea id="reflA" rows="3"></textarea></p>
-        <p><label for="reflB">Das möchte ich beim nächsten Modul besser machen:</label>
-        <textarea id="reflB" rows="3"></textarea></p>
-      </section>
-      <div id="folien" class="folien" role="navigation" aria-label="Folien"></div>
     </main>
+
+    <!-- Right Side Panel for Module Sub-Navigation -->
+    <aside id="sideNavPanel">
+      <div class="user-box">
+        <label for="nachname"><strong>Dein Nachname</strong> (für Abgabe-Dateien)</label>
+        <input id="nachname" autocomplete="off" placeholder="Muster">
+      </div>
+      <div class="sub-nav-box" id="subNavBox">
+        <h3>Abschnitte im Modul</h3>
+        <nav id="subNav" aria-label="Abschnitte im Modul"></nav>
+      </div>
+    </aside>
   </div>
-  <footer><p>Lernpfad HTML &amp; CSS · Deine Eingaben bleiben in diesem Browser gespeichert.</p></footer>
+
+  <footer>
+    <p>Lernplattform HTML, CSS & JavaScript · Realschule Informatik Klasse 9</p>
+  </footer>
+
   <script src="js/modul1.js"></script>
   <script src="js/modul2.js"></script>
   <script src="js/modul3.js"></script>
+  <script src="js/modul4.js"></script>
+  <script src="js/modul5.js"></script>
+  <script src="js/modul6.js"></script>
+  <script src="js/modul7.js"></script>
+  <script src="js/modul8.js"></script>
+  <script src="js/modul9.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
+
+

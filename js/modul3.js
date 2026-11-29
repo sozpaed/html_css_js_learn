@@ -1,207 +1,186 @@
-/* Modul 3: Verknüpfungen und Verweise. */
+/* Modul 3: Verknüpfungen und Verweise. Eine Folie je Element oder Attribut. */
 (function () {
+  function n(d, s) { return d.querySelectorAll(s).length; }
   function C(t, f) { return { text: t, test: f }; }
   function S(level, titel, info, aufgabe, loesung, checks, o) {
     var s = { level: level, titel: titel, info: info, aufgabe: aufgabe, loesung: loesung, checks: checks };
     for (var k in o) s[k] = o[k]; return s;
   }
+  function X(a, b) { var r = {}, k; for (k in a) r[k] = a[k]; for (k in b) r[k] = b[k]; return r; }
   function list(d, s) { return [].slice.call(d.querySelectorAll(s)); }
+  function all(d, s, f) { var l = list(d, s); return l.length > 0 && l.every(f); }
   function some(d, s, f) { return list(d, s).some(f); }
-  function text(a) { return a.textContent.trim(); }
-  function href(a) { return (a.getAttribute('href') || '').trim(); }
-  function web(a) { return /^https?:\/\/[^\s/]+/i.test(href(a)); }
-  function blank(a) { return (a.getAttribute('target') || '').toLowerCase() === '_blank'; }
-  function rel(a, word) { return (a.getAttribute('rel') || '').toLowerCase().split(/\s+/).indexOf(word) !== -1; }
-  function newTabText(a) { return /(?:neuer|neuen|neues|neuem)\s+(?:tab|fenster)/i.test(text(a)); }
-  function uniqueIds(d) {
-    var ids = list(d, '[id]').map(function (e) { return e.id; });
-    return ids.every(function (id, i) { return !!id && ids.indexOf(id) === i; });
-  }
-  function target(d, a) {
-    var h = href(a);
-    return /^#[^\s#]+$/.test(h) && !!d.getElementById(h.slice(1));
-  }
-  function tocLinks(d, nav) {
-    return list(nav, 'a[href^="#"]').filter(function (a) {
-      var e = target(d, a) && d.getElementById(href(a).slice(1));
-      return e && /^H[1-6]$/.test(e.tagName) && text(a).length > 0;
-    });
-  }
-  function tocOk(d) {
-    return uniqueIds(d) && some(d, 'nav', function (nav) {
-      var links = tocLinks(d, nav), ids = links.map(href);
-      return links.length >= 3 && ids.filter(function (id, i) { return ids.indexOf(id) === i; }).length >= 3;
-    });
-  }
-  function useful(a) { return !!text(a) && !/^(hier|hier klicken|klick hier|link|mehr)$/i.test(text(a)); }
-  var cIds = C('Alle id-Werte sind eindeutig und nicht leer', function (d) { return uniqueIds(d); });
-  var cExternal = C('Ein Link mit Text verweist auf eine vollständige http- oder https-Adresse', function (d) {
-    return some(d, 'a[href]', function (a) { return web(a) && !!text(a); });
-  });
-  var cBlank = C('Ein Weblink hat target="_blank" und weist im Linktext auf den neuen Tab hin', function (d) {
-    return some(d, 'a[href]', function (a) { return web(a) && blank(a) && newTabText(a); });
-  });
-  var cTitle = C('Ein Weblink hat ein title-Attribut mit zusätzlichem Text', function (d) {
-    return some(d, 'a[href]', function (a) { return web(a) && (a.getAttribute('title') || '').trim().length > 0; });
-  });
-  var cRel = C('Ein Weblink mit target="_blank" hat rel="noopener noreferrer"', function (d) {
-    return some(d, 'a[href]', function (a) { return web(a) && blank(a) && rel(a, 'noopener') && rel(a, 'noreferrer'); });
-  });
-  var cDownload = C('Ein Link zu bewerbung.pdf mit Text hat das download-Attribut', function (d) {
-    return some(d, 'a[download][href]', function (a) { return !!text(a) && /^(?:\.\/)?bewerbung\.pdf$/i.test(href(a)); });
-  });
-  var cRelative = C('Ein Link mit Text verweist relativ auf kontakt.html', function (d) {
-    return some(d, 'a[href]', function (a) { return /^(?:\.\/)?kontakt\.html$/i.test(href(a)) && !!text(a); });
-  });
-  var cAnchor = C('Ein Link verweist auf eine vorhandene id', function (d) {
-    return some(d, 'a[href^="#"]', function (a) { return !!text(a) && target(d, a); });
-  });
-  var cToc = C('Das Inhaltsverzeichnis enthält Links zu drei verschiedenen Überschriften', function (d) { return tocOk(d); });
+  var cBau = C('Alle Tags sind richtig geschlossen und geschachtelt', function (d, c) { return window.HCLIB.baumOk(c); });
+  function href(a) { return a.getAttribute('href') || ''; }
+  function txt(a) { return a.textContent.trim(); }
+  function isExt(a) { return /^https?:\/\/\S+$/i.test(href(a)); }
+  function internal(d) { return list(d, 'a[href^="#"]').filter(function (a) { return href(a).length > 1; }); }
+  function idsUnique(d) { var ids = list(d, '[id]').map(function (e) { return e.id; }); return ids.every(function (x, i) { return ids.indexOf(x) === i; }); }
+  function targetsOk(d) { var l = internal(d); return l.length > 0 && l.every(function (a) { return !!d.getElementById(href(a).slice(1)); }); }
+  function blankRel(d) { var l = list(d, 'a[target="_blank"]'); return l.length > 0 && l.every(function (a) { return /(^|\s)noopener(\s|$)/.test(a.getAttribute('rel') || ''); }); }
+  function eindeutig(d) { var m = {}; return list(d, 'a').every(function (a) { var t = txt(a).toLowerCase(); if (m[t] === undefined) { m[t] = href(a); return true; } return m[t] === href(a); }); }
+  var GENERIC = /^(hier|hier klicken|klick hier|klicke hier|mehr|mehr erfahren|link|weiter)$/i;
 
-  var M2 = window.MODULES[1], PX = M2.schritte.filter(function (s) { return s.kurz === 'Praxis'; })[0],
-    PXI = M2.schritte.indexOf(PX), BASE = PX.loesung;
-  function build(n) {
-    var b = BASE, link = '<a href="https://example.org"' +
-      (n >= 2 ? ' target="_blank"' : '') +
-      (n >= 3 ? ' title="Beispiel für eine externe Website"' : '') +
-      (n >= 4 ? ' rel="noopener noreferrer"' : '') +
-      '>Website der Schule' + (n >= 2 ? ' (neuer Tab)' : '') + '</a>';
-    var extra = '  <h2>Verweise</h2>\n  <p>' + link + '</p>\n';
-    if (n >= 5) extra += '  <p><a href="bewerbung.pdf" download>Bewerbung' + (n >= 9 ? ' als PDF' : '') + ' herunterladen</a></p>\n';
-    if (n >= 6) extra += '  <p><a href="kontakt.html">Zur Kontaktseite</a></p>\n';
-    if (n >= 7) {
-      b = b.replace('<h2>Schule</h2>', '<h2 id="schule">Schule</h2>');
-      extra += '  <p><a href="#schule">Zum Abschnitt Schule</a></p>\n';
-    }
-    if (n >= 8) {
-      b = b.replace('<h2>Persönliche Daten</h2>', '<h2 id="daten">Persönliche Daten</h2>')
-        .replace('<h2>Interessen</h2>', '<h2 id="interessen">Interessen</h2>');
-      b = b.replace('</h1>', '</h1>\n  <nav aria-label="Inhaltsverzeichnis">\n    <h2>Inhaltsverzeichnis</h2>\n    <ul>\n      <li><a href="#daten">Persönliche Daten</a></li>\n      <li><a href="#schule">Schule</a></li>\n      <li><a href="#interessen">Interessen</a></li>\n    </ul>\n  </nav>');
-    }
-    if (n >= 9) extra += '  <p><a href="https://www.wikipedia.org/">Wikipedia</a></p>\n';
-    if (n >= 10) extra += '  <p><a href="mailto:kontakt@example.org' + (n >= 13 ? '?subject=Bewerbung' : '') + '">' + (n >= 12 ? 'kontakt@example.org' : 'E-Mail schreiben') + '</a></p>\n';
-    if (n >= 11) extra += '  <p><a href="tel:+491234567890">Telefon: +49 123 4567890</a></p>\n';
-    if (n >= 14) extra += '  <p><a href="#">Nach oben</a></p>\n';
-    return b.replace('</body>', extra + '</body>');
+  /* Ausgangspunkt: der Lebenslauf aus dem Praxisteil von Modul 2 */
+  var M2 = window.MODULES[1], PX = M2.schritte.filter(function (s) { return s.kurz === 'Praxis'; })[0], PXI = M2.schritte.indexOf(PX), BASE = PX.loesung;
+  function slug(t) { return t.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function addIds(c) { return c.replace(/<h2>([^<]*)<\/h2>/g, function (m, t) { return '<h2 id="' + slug(t) + '">' + t + '</h2>'; }); }
+  function toc(c) {
+    var l = [];
+    c.replace(/<h2 id="([^"]*)">([^<]*)<\/h2>/g, function (m, i, t) { l.push('    <li><a href="#' + i + '">' + t + '</a></li>\n'); return m; });
+    return '  <p><strong>Inhalt</strong></p>\n  <ul>\n' + l.join('') + '  </ul>\n';
   }
-  var FEHLER = '<!DOCTYPE html>\n<html lang="de">\n<head><meta charset="utf-8"><title>Fehlersuche</title></head>\n<body>\n  <h1>Mein Lebenslauf</h1>\n  <p><a>Website der Schule</a></p>\n  <p><a href="#schulle">Zur Schule</a></p>\n  <p><a href="https://example.org"></a></p>\n  <h2 id="schule">Schule</h2>\n  <p>Ich besuche die Musterschule.</p>\n</body>\n</html>\n';
-  var FIX = '<!DOCTYPE html>\n<html lang="de">\n<head><meta charset="utf-8"><title>Fehlersuche</title></head>\n<body>\n  <h1>Mein Lebenslauf</h1>\n  <p><a href="https://example.org">Website der Schule</a></p>\n  <p><a href="#schule">Zur Schule</a></p>\n  <p><a href="https://example.org">Weitere Informationen</a></p>\n  <h2 id="schule">Schule</h2>\n  <p>Ich besuche die Musterschule.</p>\n</body>\n</html>\n';
-  var KSTART = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title></title>\n</head>\n<body>\n  <!-- Schreibe hier deine Kontaktseite -->\n</body>\n</html>\n';
-  var KFIX = '<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="utf-8">\n  <title>Kontakt</title>\n</head>\n<body>\n  <h1>Kontakt</h1>\n  <p>Max Muster, Musterstraße 1, 12345 Musterstadt</p>\n  <p><a href="lebenslauf.html">Zurück zum Lebenslauf</a></p>\n</body>\n</html>\n';
-  var prev = { fromPrev: true, bilder: true };
+  function A1(o) {
+    return '<a href="https://www.example.org/"' + (o.blank ? ' target="_blank"' : '') + (o.rel ? ' rel="noopener noreferrer"' : '') + (o.tit ? ' title="Beispielseite in neuem Tab öffnen"' : '') +
+      '>' + (o.acc ? 'Beispielseite mit Informationen zum Praktikum' : 'Beispielseite') + '</a>';
+  }
+  var STAT = '  <h2>Meine Stationen</h2>\n  <ul>\n    <li><a href="https://www.example.org/schule" target="_blank" rel="noopener noreferrer">Meine Schule: Informationen und Termine (öffnet in neuem Tab)</a></li>\n    <li><a href="https://www.example.org/verein" target="_blank" rel="noopener noreferrer">Mein Sportverein: Trainingszeiten (öffnet in neuem Tab)</a></li>\n    <li><a href="https://www.example.org/praktikum" target="_blank" rel="noopener noreferrer">Mein Praktikumsbetrieb: Über uns (öffnet in neuem Tab)</a></li>\n  </ul>\n';
+  function sol(o) {
+    var b = '';
+    if (o.l1) b += '  <h2>Links</h2>\n  <p>Mehr Beispiele findest du auf der ' + A1(o) + '.</p>\n' +
+      (o.dl ? '  <p><a href="lebenslauf.pdf"' + (o.type ? ' type="application/pdf"' : '') + ' download>' + (o.acc ? 'Lebenslauf als PDF herunterladen' : 'Lebenslauf herunterladen') + '</a></p>\n' : '') +
+      (o.relp ? '  <p><a href="kontakt.html">Kontakt</a></p>\n' : '');
+    if (o.stat) b += STAT;
+    if (o.mail) b += '  <h2>Kontaktdaten</h2>\n  <p>E-Mail: <a href="mailto:max.muster@example.org?subject=Bewerbung">' + (o.vis ? 'max.muster@example.org' : 'E-Mail schreiben') + '</a></p>\n' +
+      (o.tel ? '  <p>Telefon: <a href="tel:+491234567890">' + (o.vis ? '01234 567890' : 'Anrufen') + '</a></p>\n' : '');
+    var h = BASE.replace('</body>', b + '</body>');
+    if (o.ids) h = addIds(h);
+    if (o.toc) h = h.replace('</h1>\n', '</h1>\n' + toc(h));
+    if (o.up) h = h.replace('</body>', '  <p><a href="#">Nach oben</a></p>\n</body>');
+    return h;
+  }
+  var b1 = { l1: 1 }, b2 = X(b1, { blank: 1 }), b3 = X(b2, { rel: 1 }), b4 = X(b3, { tit: 1 }), b5 = X(b4, { dl: 1 }), b6 = X(b5, { type: 1 }), b7 = X(b6, { relp: 1 }),
+    b8 = X(b7, { ids: 1 }), b9 = X(b8, { toc: 1 }), b10 = X(b9, { up: 1 }), r4 = X(b10, { acc: 1 }), e1 = X(r4, { mail: 1 }), e2 = X(e1, { tel: 1 }), e3 = X(e2, { vis: 1 }), px = X(r4, { stat: 1 });
+
+  var HEAD = ['<!DOCTYPE html>', '<html lang="de">', '<head>', '  <meta charset="utf-8">'];
+  var FEHLER = HEAD.concat(['  <title>Fehlersuche</title>', '</head>', '<body>', '  <h1>Meine Links</h1>', '  <ul>', '    <li><a href="#Schule">Zur Schule</a></li>', '    <li><a href="#interessen">Zu den Interessen</a></li>', '  </ul>', '  <h2 id="schule">Schule</h2>',
+    '  <p>Mehr Informationen findest du <a href="https://www.example.org/schule" target="_blank">hier klicken</a>.</p>', '  <h2 id="schule">Interessen</h2>', '  <p>Beispiel: <a href="https://www.example.org/hobby">Hobbyseite</p>', '</body>', '</html>', '']).join('\n');
+  var FIX = HEAD.concat(['  <title>Fehlersuche</title>', '</head>', '<body>', '  <h1>Meine Links</h1>', '  <ul>', '    <li><a href="#schule">Zur Schule</a></li>', '    <li><a href="#interessen">Zu den Interessen</a></li>', '  </ul>', '  <h2 id="schule">Schule</h2>',
+    '  <p>Mehr Informationen findest du auf der <a href="https://www.example.org/schule" target="_blank" rel="noopener noreferrer">Seite zur Schule (öffnet in neuem Tab)</a>.</p>', '  <h2 id="interessen">Interessen</h2>', '  <p>Beispiel: <a href="https://www.example.org/hobby">Hobbyseite</a></p>', '</body>', '</html>', '']).join('\n');
+  var KSTART = HEAD.concat(['  <title></title>', '</head>', '<body>', '  <!-- Schreibe hier die Seite kontakt.html -->', '</body>', '</html>', '']).join('\n');
+  var KFIX = HEAD.concat(['  <title>Kontakt</title>', '</head>', '<body>', '  <h1>Kontakt</h1>', '  <p>Max Muster, Musterstraße 1, 12345 Musterstadt</p>', '  <p><a href="lebenslauf.html">Zurück zum Lebenslauf</a></p>', '</body>', '</html>', '']).join('\n');
+  var prev = { fromPrev: true };
 
   window.MODULES.push({
     titel: 'Modul 3: Verknüpfungen und Verweise',
     gruppen: { M: 'M - Grundlagen', R: 'R - Zusammenführung', E: 'E - Erweiterungen', T: 'Modultest', X: 'Reflexion' },
     schritte: [
-      S('M', 'Ein Link: a und href',
-        '<p>Ein Link verbindet deine Seite mit einem Ziel. Das Element <code>a</code> (Anker) enthält den sichtbaren Linktext; das Attribut <code>href</code> nennt das Ziel. Der Text zwischen den Tags wird angeklickt.</p><pre><code>&lt;a href="https://example.org"&gt;Website der Schule&lt;/a&gt;</code></pre><p>Verwende für deinen Lebenslauf keine echten privaten Daten, wenn du ihn veröffentlichst.</p>',
-        '<p><strong>Aufgabe:</strong> Dein Lebenslauf aus dem Praxisteil von Modul 2 ist übernommen. Ergänze eine Überschrift „Verweise“ und darunter einen Link mit Text zu einer Website, z. B. einer Schule. Beginne die Adresse mit <code>https://</code>.</p>',
-        build(1), [cExternal], { fromMod: [1, PXI], bilder: true }),
+      S('M', 'Verweis: a und href',
+        '<p>Verweise (Links) verbinden Seiten miteinander. Das Element <code>a</code> (<em>anchor</em>, Anker) erzeugt einen Verweis. Das Attribut <code>href</code> (<em>hypertext reference</em>, Verweisziel) nennt das Ziel. Der Text zwischen den Tags, der <strong>Linktext</strong>, ist das, worauf man klickt.</p><pre><code>&lt;a href="https://www.example.org/"&gt;Linktext&lt;/a&gt;</code></pre><p><code>https://www.example.org/</code> ist eine <strong>absolute URL</strong>: eine vollständige Adresse mit Protokoll (<code>https://</code>) und Domain. <code>example.org</code> ist eine Domain, die extra für Übungen reserviert ist. Der Verweis steht <em>im</em> Absatz.</p>',
+        '<p><strong>Aufgabe:</strong> Dein Lebenslauf aus Modul 2 ist übernommen. Schreibe am Ende eine <code>h2</code> „Links“ und darunter einen Absatz mit einem Verweis auf <code>https://www.example.org/</code>. Linktext: „Beispielseite“.</p>',
+        sol(b1), [C('Ein a verweist mit href auf eine https-Adresse und hat einen Linktext', function (d) { return some(d, 'a', function (a) { return isExt(a) && txt(a).length >= 3; }); }), cBau], { fromMod: [1, PXI] }),
       S('M', 'Neuer Tab: target',
-        '<p>Mit <code>target="_blank"</code> kann ein Link in einem neuen Tab geöffnet werden. Das kann überraschen: Kündige den neuen Tab im sichtbaren Linktext an. Screenreader lesen den Hinweis zusammen mit dem Linktext vor. So wissen auch Menschen, die sich die Seite vorlesen lassen, dass sich ein neuer Tab öffnet. Ob ein Tab oder Fenster erscheint, entscheidet der Browser. Ein aus der Vorschau geöffneter Tab übernimmt deren Einschränkungen; manche Websites funktionieren dort nicht vollständig.</p><pre><code>&lt;a href="https://example.org" target="_blank"&gt;Schule (neuer Tab)&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze bei deinem Weblink <code>target="_blank"</code> und den Hinweis „(neuer Tab)“ im Linktext.</p>',
-        build(2), [cBlank], prev),
-      S('M', 'Zusatzhinweis: title',
-        '<p>Das Attribut <code>title</code> kann zusätzliche Informationen zu einem Link enthalten. Manche Browser zeigen sie beim Darüberfahren mit der Maus. Nicht alle Menschen erhalten diesen Hinweis: Der Linktext muss auch ohne <code>title</code> verständlich sein.</p><pre><code>&lt;a href="https://example.org" title="Informationen zur Schule"&gt;Website der Schule&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze bei deinem Weblink ein <code>title</code> mit einem zusätzlichen Hinweis.</p>',
-        build(3), [cTitle], prev),
-      S('M', 'Sicherer neuer Tab: rel',
-        '<p>Bei Links mit <code>target="_blank"</code> kannst du <code>rel="noopener noreferrer"</code> ergänzen. <code>noopener</code> verhindert den Zugriff der neuen Seite auf das öffnende Fenster; <code>noreferrer</code> unterdrückt zusätzlich die Übermittlung der verweisenden Seitenadresse. Moderne Browser behandeln <code>_blank</code> bereits wie <code>noopener</code>.</p><pre><code>&lt;a href="https://example.org" target="_blank" rel="noopener noreferrer"&gt;Schule (neuer Tab)&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze bei deinem Weblink <code>rel="noopener noreferrer"</code>.</p>',
-        build(4), [cRel], prev),
-      S('M', 'Datei herunterladen: download',
-        '<p>Das Attribut <code>download</code> schlägt dem Browser vor, das Linkziel herunterzuladen statt es anzuzeigen. Browser und Server können anders entscheiden; bei fremden Websites funktioniert es nicht immer.</p><pre><code>&lt;a href="bewerbung.pdf" download&gt;Bewerbung als PDF herunterladen&lt;/a&gt;</code></pre><p>Die Beispieldatei ist nicht in der Lernplattform enthalten. Lege eine eigene Datei mit diesem Namen neben deine gespeicherte HTML-Datei, um den Link außerhalb der Vorschau auszuprobieren. Keine persönlichen Unterlagen hochladen.</p>',
-        '<p><strong>Aufgabe:</strong> Ergänze einen Link zu <code>bewerbung.pdf</code> mit <code>download</code> und einem passenden Linktext.</p>',
-        build(5), [cDownload], prev),
-      S('M', 'Absolute und relative URLs',
-        '<p>Eine <strong>absolute URL</strong> enthält die vollständige Adresse, z. B. <code>https://example.org/</code>. Eine <strong>relative URL</strong> beschreibt den Weg ausgehend von der HTML-Datei: <code>kontakt.html</code> liegt im selben Ordner, <code>seiten/kontakt.html</code> in einem Unterordner. Schreibweise und Groß- und Kleinschreibung müssen stimmen.</p><pre><code>&lt;a href="https://example.org/"&gt;Website der Schule&lt;/a&gt;\n&lt;a href="kontakt.html"&gt;Zur Kontaktseite&lt;/a&gt;\n&lt;a href="seiten/kontakt.html"&gt;Kontaktseite im Unterordner&lt;/a&gt;</code></pre><p>Der Editor verwaltet nur eine HTML-Datei. Erstelle <code>kontakt.html</code> bei Bedarf separat und lege sie neben die gespeicherte Datei; dort kannst du den Link testen.</p>',
-        '<p><strong>Aufgabe:</strong> Ergänze einen Link mit dem relativen Ziel <code>kontakt.html</code> und einem passenden Linktext. Dein absoluter Weblink bleibt erhalten.</p>',
-        build(6), [cRelative], prev),
-      S('M', 'Sprungziel: id',
-        '<p>Das Attribut <code>id</code> gibt einem Element eine Kennung. Damit kannst du eine Stelle auf deiner Seite als Ziel für einen Link markieren. Eine <code>id</code> darf auf einer Seite nur einmal vorkommen und keine Leerzeichen enthalten.</p><pre><code>&lt;h2 id="schule"&gt;Schule&lt;/h2&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Gib einer vorhandenen <code>h2</code>-Überschrift eine eindeutige <code>id</code>, zum Beispiel <code>schule</code>.</p>',
-        build(6).replace('<h2>Schule</h2>', '<h2 id="schule">Schule</h2>'), [
-          C('Eine h2 hat eine id ohne Leerzeichen', function (d) { return some(d, 'h2[id]', function (h) { return !!h.id && !/\s/.test(h.id); }); }), cIds],
-        { fromPrev: true, bilder: true, speicher: 15 }),
-      S('M', 'Sprungmarken: id und #',
-        '<p>Mit einer Sprungmarke verweist du auf eine Stelle derselben Seite. Im Link steht vor der <code>id</code> des Ziels ein <code>#</code>. Die Schreibweise muss genau übereinstimmen.</p><pre><code>&lt;a href="#schule"&gt;Zur Schule&lt;/a&gt;\n...\n&lt;h2 id="schule"&gt;Schule&lt;/h2&gt;</code></pre><p>Wenn ein Sprung in der Vorschau nicht funktioniert, probiere ihn in der gespeicherten HTML-Datei aus.</p>',
-        '<p><strong>Aufgabe:</strong> Ergänze einen Link, der zur Überschrift mit deiner <code>id</code> springt.</p>',
-        build(7), [cAnchor, cIds], { fromPrev: true, bilder: true, speicher: 6 }),
-      S('R', 'Fehlersuche bei Links',
-        '<p>Prüfe bei einem Link das Ziel und den sichtbaren Text. Bei Sprungmarken müssen <code>href="#name"</code> und <code>id="name"</code> genau zusammenpassen. Hier ein Beispiel für einen passenden Link und sein Ziel:</p><pre><code>&lt;a href="#interessen"&gt;Zu meinen Interessen&lt;/a&gt;\n...\n&lt;h2 id="interessen"&gt;Interessen&lt;/h2&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Repariere die drei Links: Ergänze ein fehlendes Ziel, korrigiere die Sprungmarke und gib dem leeren Link einen Text.</p>',
+        '<p>Das Attribut <code>target</code> (Ziel) bestimmt, wo das Ziel geöffnet wird. <code>_self</code> (selbst) öffnet im selben Tab und ist der Standard. <code>_blank</code> (leer) öffnet in einem neuen Tab oder Fenster. Weitere Werte (<code>_parent</code>, <code>_top</code>, Rahmennamen) betreffen Rahmen (Frames) und werden heute kaum noch gebraucht. Bei externen Seiten ist ein neuer Tab sinnvoll, weil deine Seite offen bleibt.</p>',
+        '<p><strong>Aufgabe:</strong> Lass den Verweis auf die Beispielseite in einem neuen Tab öffnen.</p>',
+        sol(b2), [C('Ein a hat target="_blank"', function (d) { return n(d, 'a[target="_blank"]') >= 1; }), cBau], prev),
+      S('M', 'Sicherheit: rel',
+        '<p>Das Attribut <code>rel</code> (<em>relationship</em>, Beziehung) beschreibt, in welcher Beziehung dein Dokument zum Ziel steht. Bei Verweisen mit <code>target="_blank"</code> schreibt man <code>rel="noopener noreferrer"</code>: <code>noopener</code> verhindert, dass die neue Seite Zugriff auf deine Seite bekommt, <code>noreferrer</code> verrät dem Ziel nicht, woher der Besucher kommt. Mehrere Werte trennst du mit einem Leerzeichen.</p><p><strong>Zum Lesen:</strong> <code>nofollow</code> bittet Suchmaschinen, dem Verweis nicht zu folgen, <code>external</code> kennzeichnet eine fremde Website, <code>alternate</code> verweist auf eine andere Fassung des Dokuments.</p>',
+        '<p><strong>Aufgabe:</strong> Ergänze beim Verweis mit <code>target="_blank"</code> das Attribut <code>rel="noopener noreferrer"</code>.</p>',
+        sol(b3), [C('Jeder Verweis mit target="_blank" hat rel mit noopener', function (d) { return blankRel(d); }), cBau], prev),
+      S('M', 'Hinweistext: title',
+        '<p>Das Attribut <code>title</code> (Titel) liefert zusätzliche Informationen zum Verweis. Browser zeigen sie als kleinen Hinweis, wenn der Mauszeiger über dem Verweis steht. Auf Touchgeräten fehlt dieser Hinweis, deshalb ersetzt <code>title</code> nie einen guten Linktext.</p>',
+        '<p><strong>Aufgabe:</strong> Ergänze beim Verweis ein <code>title</code> mit mindestens 10 Zeichen, z. B. „Beispielseite in neuem Tab öffnen“.</p>',
+        sol(b4), [C('Ein Verweis mit target="_blank" hat ein title mit mindestens 10 Zeichen', function (d) { return some(d, 'a[target="_blank"]', function (a) { return (a.getAttribute('title') || '').trim().length >= 10; }); }), cBau], prev),
+      S('M', 'Herunterladen: download',
+        '<p>Das Attribut <code>download</code> (Herunterladen) sagt dem Browser, dass er das Ziel speichern soll, statt es anzuzeigen. Es hat keinen Wert: <code>&lt;a href="lebenslauf.pdf" download&gt;</code>. Das Ziel ist hier eine Datei auf derselben Website, die im selben Ordner liegt.</p>',
+        '<p><strong>Aufgabe:</strong> Schreibe unter den Verweis einen neuen Absatz mit einem Verweis auf <code>lebenslauf.pdf</code> mit dem Attribut <code>download</code> (Linktext: „Lebenslauf herunterladen“).</p>',
+        sol(b5), [C('Ein a mit href und download hat einen Linktext', function (d) { return some(d, 'a[download]', function (a) { return href(a).length > 0 && txt(a).length >= 3; }); }), cBau], prev),
+      S('M', 'Dateityp: type',
+        '<p>Das Attribut <code>type</code> (Typ) nennt den <strong>MIME-Typ</strong>, also die Art der Datei am Ziel. Er besteht aus Hauptart und Unterart, getrennt durch einen Schrägstrich: <code>application/pdf</code> (PDF-Datei), <code>text/html</code> (Webseite), <code>image/png</code> (Bild). Der Typ ist nur ein Hinweis für Browser und Besucher.</p>',
+        '<p><strong>Aufgabe:</strong> Ergänze beim Download-Verweis <code>type="application/pdf"</code>.</p>',
+        sol(b6), [C('Ein a hat type mit einem MIME-Typ wie application/pdf', function (d) { return some(d, 'a[type]', function (a) { return /^[a-z]+\/[a-z0-9.+-]+$/i.test(a.getAttribute('type') || ''); }); }), cBau], prev),
+      S('M', 'URLs: absolut und relativ',
+        '<p>Eine URL hat Teile: <code>https://www.example.org/ordner/seite.html#abschnitt</code> besteht aus Protokoll (<code>https://</code>), Domain (<code>www.example.org</code>), Pfad (<code>/ordner/seite.html</code>) und Fragment (<code>#abschnitt</code>).</p><p><strong>Absolute</strong> URLs sind vollständig, sie führen zu anderen Websites. <strong>Relative</strong> URLs beschreiben den Weg vom aktuellen Dokument aus und führen zu Dateien der eigenen Website: <code>kontakt.html</code> (gleicher Ordner), <code>unterordner/seite.html</code> (Unterordner), <code>../seite.html</code> (ein Ordner höher). Groß- und Kleinschreibung zählt.</p>',
+        '<p><strong>Aufgabe:</strong> Schreibe einen weiteren Absatz mit einem relativen Verweis auf <code>kontakt.html</code> (Linktext „Kontakt“). Die Seite schreibst du in einer späteren Folie. In der Vorschau führt der Verweis noch ins Leere.</p>',
+        sol(b7), [C('Ein a verweist relativ auf kontakt.html', function (d) { return some(d, 'a[href="kontakt.html"]', function (a) { return txt(a).length >= 3; }); }), cBau], prev),
+      S('M', 'Sprungmarke: id',
+        '<p>Das Attribut <code>id</code> (<em>identifier</em>, Kennung) gibt einem Element einen eindeutigen Namen. Jeder Wert darf in der Datei nur <strong>einmal</strong> vorkommen. Erlaubt sind Buchstaben, Ziffern, Bindestrich und Unterstrich, keine Leerzeichen; am besten beginnt der Wert mit einem Buchstaben. Groß- und Kleinschreibung zählt: <code>Schule</code> ist nicht <code>schule</code>. Mit einer <code>id</code> wird ein Element zur <strong>Sprungmarke</strong>.</p><pre><code>&lt;h2 id="schule"&gt;Schule&lt;/h2&gt;</code></pre>',
+        '<p><strong>Aufgabe:</strong> Gib deinen <code>h2</code>-Überschriften je eine eigene <code>id</code>, mindestens drei (z. B. <code>id="schule"</code>).</p>',
+        sol(b8), [C('Mindestens drei h2 haben eine gültige id', function (d) { return list(d, 'h2[id]').filter(function (h) { return /^[A-Za-z][\w-]*$/.test(h.id); }).length >= 3; }), C('Jede id kommt nur einmal vor', function (d) { return idsUnique(d); }), cBau], prev),
+      S('M', 'Interner Verweis: href mit #',
+        '<p>Ein <strong>interner Verweis</strong> führt zu einer Stelle auf derselben Seite. Dafür schreibst du in <code>href</code> eine Raute und die <code>id</code> des Ziels: <code>&lt;a href="#schule"&gt;Zur Schule&lt;/a&gt;</code>. Die Seite wird nicht neu geladen, sie springt zur Sprungmarke. Wenn die <code>id</code> nicht existiert, passiert nichts.</p>',
+        '<p><strong>Aufgabe:</strong> Schreibe direkt unter die <code>h1</code> einen Absatz mit fettem „Inhalt“ und darunter eine <code>ul</code> mit internen Verweisen auf mindestens drei deiner Abschnitte.</p>',
+        sol(b9), [C('Mindestens drei interne Verweise in Listeneinträgen', function (d) { return internal(d).length >= 3 && n(d, 'li a[href^="#"]') >= 3; }), C('Jeder interne Verweis führt zu einer vorhandenen id', function (d) { return targetsOk(d); }), cBau], prev),
+      S('M', 'Zurück nach oben: href="#"',
+        '<p>Der Wert <code>#</code> allein ist ein Sonderfall: <code>&lt;a href="#"&gt;Nach oben&lt;/a&gt;</code> springt zum Anfang der Seite. Das hilft bei langen Seiten.</p>',
+        '<p><strong>Aufgabe:</strong> Ergänze am Ende deiner Seite einen Absatz mit dem Verweis „Nach oben“ (<code>href="#"</code>).</p>',
+        sol(b10), [C('Ein a hat href="#" und einen Linktext', function (d) { return some(d, 'a[href="#"]', function (a) { return txt(a).length >= 3; }); }), cBau], prev),
+      S('R', 'Fehlersuche',
+        '<p>Bei Verweisen bleiben Fehler oft unbemerkt: Das Ziel existiert nicht, eine <code>id</code> kommt doppelt vor, ein Endtag fehlt. Der Browser zeigt trotzdem etwas an. Teste deshalb jeden Verweis in der Vorschau und prüfe mit dem <a href="https://validator.w3.org" target="_blank" rel="noopener noreferrer">W3C Markup Validation Service</a> (öffnet in neuem Tab).</p>',
+        '<p><strong>Aufgabe:</strong> Im Editor steht eine fehlerhafte Seite. Finde und behebe alle Fehler (es sind mindestens vier). Ersetze auch den schlechten Linktext „hier klicken“.</p>',
         FIX, [
-          C('Alle drei Links haben ein Ziel und sichtbaren Text', function (d) { var a = list(d, 'a'); return a.length >= 3 && a.every(function (x) { return !!href(x) && !!text(x); }); }),
-          C('Die Sprungmarke zeigt auf eine vorhandene id', function (d) { return some(d, 'a[href^="#"]', function (a) { return target(d, a); }); }),
-          cIds], { start: FEHLER, speicher: 7 }),
-      S('R', 'Eine zweite Seite verlinken',
-        '<p>Eine Website kann aus mehreren HTML-Dateien bestehen. Dein Lebenslauf verweist bereits auf <code>kontakt.html</code>. Die Kontaktseite kann mit <code>href="lebenslauf.html"</code> zurückführen:</p><pre><code>&lt;a href="lebenslauf.html"&gt;Zurück zum Lebenslauf&lt;/a&gt;</code></pre><p>Speichere zuerst deinen Lebenslauf. Schreibe dann hier die Kontaktseite und speichere auch sie. Die Plattform schlägt Abgabenamen vor: Erstelle für den Test Kopien mit den Namen <code>lebenslauf.html</code> und <code>kontakt.html</code> im selben Ordner und öffne sie im Browser. Der Editor verwaltet nur eine Seite gleichzeitig. Verwende erfundene Daten.</p>',
-        '<p><strong>Aufgabe:</strong> Schreibe eine Kontaktseite mit <code>lang="de"</code>, Zeichensatz, Titel, einer <code>h1</code> „Kontakt“, einem Absatz mit erfundenen Angaben und einem Link zu <code>lebenslauf.html</code>.</p>',
+          C('Alle Tags sind richtig geschlossen', function (d, c) { return window.HCLIB.baumOk(c); }),
+          C('Jeder interne Verweis führt zu einer vorhandenen id (Groß-/Kleinschreibung beachten)', function (d) { return targetsOk(d); }),
+          C('Jede id kommt nur einmal vor', function (d) { return idsUnique(d); }),
+          C('Jeder Verweis mit target="_blank" hat rel mit noopener', function (d) { return blankRel(d); }),
+          C('Kein Linktext besteht nur aus Wörtern wie „hier“ oder „mehr“', function (d) { return all(d, 'a', function (a) { return !GENERIC.test(txt(a)); }); })], { start: FEHLER }),
+      S('R', 'Die zweite Seite',
+        '<p>Eine Website besteht meist aus mehreren Dateien, die mit relativen Verweisen verbunden sind. Seite 1 (<code>lebenslauf.html</code>) verweist auf <code>kontakt.html</code>, Seite 2 verweist zurück auf <code>lebenslauf.html</code>. Beide liegen im selben Ordner, und die Dateinamen müssen genau stimmen.</p><p>Beim Speichern schlägt die Plattform einen Namen für die Abgabe vor. Zum Ausprobieren legst du beide Dateien in einen Ordner und benennst sie in <code>lebenslauf.html</code> und <code>kontakt.html</code> um. Dann funktionieren die Verweise.</p>',
+        '<p><strong>Aufgabe:</strong> Schreibe die Seite <code>kontakt.html</code> mit <code>lang="de"</code>, <code>meta charset</code>, einem <code>title</code>, einer <code>h1</code> „Kontakt“, einem Absatz mit einer erfundenen Adresse und einem Verweis zurück auf <code>lebenslauf.html</code> (Linktext „Zurück zum Lebenslauf“).</p>',
         KFIX, [
-          C('Das html-Element hat lang="de" und im head steht meta charset="utf-8"', function (d) { var m = d.head.querySelector('meta[charset]'); return d.documentElement.getAttribute('lang') === 'de' && !!m && m.getAttribute('charset').toLowerCase() === 'utf-8'; }),
-          C('Die Seite hat einen Titel und eine h1 „Kontakt“', function (d) { var t = d.head.querySelector('title'); return !!t && !!text(t) && some(d, 'h1', function (h) { return /^kontakt$/i.test(text(h)); }); }),
-          C('Ein Absatz enthält eigene Kontaktangaben', function (d) { return some(d, 'p', function (p) { return !p.querySelector('a') && text(p).length > 0; }); }),
-          C('Ein Link mit Text führt relativ zu lebenslauf.html', function (d) { return some(d, 'a[href]', function (a) { return /^(?:\.\/)?lebenslauf\.html$/i.test(href(a)) && !!text(a); }); })
-        ], { start: KSTART, speicher: 16 }),
-      S('R', 'Inhaltsverzeichnis mit Sprungmarken',
-        '<p>Ein Inhaltsverzeichnis hilft bei der Orientierung. Ein <code>nav</code>-Element kennzeichnet einen Navigationsbereich. Darin kann eine Liste von Links auf die Überschriften deiner Seite stehen.</p><pre><code>&lt;nav aria-label="Inhaltsverzeichnis"&gt;\n  &lt;ul&gt;\n    &lt;li&gt;&lt;a href="#schule"&gt;Schule&lt;/a&gt;&lt;/li&gt;\n  &lt;/ul&gt;\n&lt;/nav&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Dein Lebenslauf aus den M-Folien ist wieder übernommen. Ergänze am Anfang ein <code>nav</code> mit einer Liste aus mindestens drei Links zu drei verschiedenen vorhandenen Überschriften. Gib diesen Überschriften passende, eindeutige <code>id</code>-Werte.</p>',
-        build(8), [cToc, C('Die Links im nav stehen in einer Liste', function (d) { return some(d, 'nav', function (nav) { return list(nav, 'li a[href^="#"]').filter(function (a) { return target(d, a); }).length >= 3; }); }), cIds], { from: 7, bilder: true, speicher: 8 }),
-      S('R', 'Verständliche Linktexte',
-        '<p>Ein Linktext sollte auch allein verständlich sein, zum Beispiel „Website der Schule“ statt „hier klicken“. Screenreader können Links als Liste vorlesen. Ein Hinweis auf einen neuen Tab gehört sichtbar in den Linktext, nicht nur ins <code>title</code>. Nenne bei einem Download auch den Dateityp, damit vor dem Anklicken klar ist, was heruntergeladen wird.</p><pre><code>&lt;a href="https://example.org" target="_blank"&gt;Website der Schule (neuer Tab)&lt;/a&gt;\n&lt;a href="bewerbung.pdf" download&gt;Bewerbung als PDF herunterladen&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Kontrolliere deine Links und ergänze unter „Verweise“ einen zweiten Weblink mit aussagekräftigem Text. Verwende keine Linktexte wie „hier klicken“ oder „Link“. Ergänze im Text deines Download-Links den Dateityp „PDF“.</p>',
-        build(9), [
-          C('Mindestens zwei Weblinks haben Linktext', function (d) { return list(d, 'a[href]').filter(function (a) { return web(a) && !!text(a); }).length >= 2; }),
-          C('Alle Links haben Text und keinen allgemeinen Text wie „hier klicken“', function (d) { var a = list(d, 'a'); return a.length > 0 && a.every(useful); }),
-          C('Jeder Link zu einem neuen Tab weist im Text darauf hin', function (d) { return list(d, 'a[target]').filter(blank).every(newTabText); }),
-          C('Der Download-Link zu bewerbung.pdf nennt PDF im Linktext', function (d) { return some(d, 'a[download][href]', function (a) { return /^(?:\.\/)?bewerbung\.pdf$/i.test(href(a)) && /\bpdf\b/i.test(text(a)); }); })],
-        { fromPrev: true, bilder: true, speicher: 9 }),
-      S('E', 'E-Mail: mailto',
-        '<p><strong>Freiwillige Erweiterung:</strong> Ein Link mit <code>mailto:</code> kann ein eingerichtetes E-Mail-Programm öffnen. Es wird nicht automatisch eine Nachricht versendet.</p><pre><code>&lt;a href="mailto:kontakt@example.org"&gt;E-Mail schreiben&lt;/a&gt;</code></pre><p>Verwende eine erfundene Adresse und veröffentliche keine privaten Kontaktdaten. Ob ein Programm startet, hängt vom Gerät und Browser ab.</p>',
-        '<p><strong>Aufgabe:</strong> Ergänze einen E-Mail-Link mit einer erfundenen Adresse und verständlichem Linktext.</p>',
-        build(10), [C('Ein Link mit Text hat ein mailto-Ziel mit Adresse', function (d) { return some(d, 'a[href]', function (a) { return /^mailto:[^\s@?]+@[^\s@?]+/i.test(href(a)) && useful(a); }); })], { fromPrev: true, bilder: true, speicher: 10 }),
-      S('E', 'Telefon: tel',
-        '<p><strong>Freiwillige Erweiterung:</strong> Ein Link mit <code>tel:</code> übergibt eine Telefonnummer an eine passende Telefonie-App. Ob das funktioniert, hängt vom Gerät ab; es wird nicht automatisch ein Anruf aufgebaut.</p><pre><code>&lt;a href="tel:+491234567890"&gt;Telefon: +49 123 4567890&lt;/a&gt;</code></pre><p>Verwende eine erfundene Nummer. Die internationale Schreibweise beginnt mit <code>+</code> und der Landesvorwahl; die führende Null der Orts- oder Mobilfunkvorwahl entfällt.</p>',
-        '<p><strong>Aufgabe:</strong> Ergänze einen Telefonlink mit einer erfundenen Nummer und verständlichem Linktext.</p>',
-        build(11), [C('Ein Link mit Text hat ein tel-Ziel mit Telefonnummer', function (d) { return some(d, 'a[href]', function (a) { return /^tel:\+?[0-9][0-9().-]{2,}$/i.test(href(a)) && useful(a); }); })], { fromPrev: true, bilder: true, speicher: 11 }),
-      S('E', 'Kontaktdaten sichtbar machen',
-        '<p><strong>Freiwillige Erweiterung:</strong> Nicht auf jedem Gerät ist ein E-Mail- oder Telefonprogramm eingerichtet. Zeige deshalb die erfundene Adresse und Telefonnummer im Linktext, damit man sie auch lesen und abschreiben kann.</p><pre><code>&lt;a href="mailto:kontakt@example.org"&gt;kontakt@example.org&lt;/a&gt;\n&lt;a href="tel:+491234567890"&gt;+49 123 4567890&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ändere die Linktexte deiner Kontaktlinks: Zeige die E-Mail-Adresse und die Telefonnummer an. Die Angaben müssen zu den jeweiligen Zielen passen.</p>',
-        build(12), [
-          C('Ein mailto-Link zeigt seine E-Mail-Adresse im Linktext', function (d) { return some(d, 'a[href]', function (a) { var address = href(a).replace(/^mailto:/i, '').split('?')[0]; return /^mailto:/i.test(href(a)) && !!address && text(a).toLowerCase().indexOf(address.toLowerCase()) >= 0; }); }),
-          C('Ein tel-Link zeigt seine Telefonnummer im Linktext', function (d) { return some(d, 'a[href]', function (a) { var h = href(a), number = h.replace(/\D/g, ''), shown = text(a).replace(/\D/g, ''); return /^tel:/i.test(h) && number.length >= 3 && (shown === number || (h.indexOf('tel:+49') === 0 && shown === '0' + number.slice(2))); }); })
-        ], { fromPrev: true, bilder: true, speicher: 17 }),
-      S('E', 'E-Mail mit Betreff',
-        '<p><strong>Freiwillige Erweiterung:</strong> Du kannst bei einem <code>mailto:</code>-Link einen Betreff vorbelegen. Nach der Adresse folgt <code>?subject=</code> und der Betreff. Ein Leerzeichen wird in der Adresse als <code>%20</code> geschrieben. Die Nachricht wird dadurch nicht automatisch versendet.</p><pre><code>&lt;a href="mailto:kontakt@example.org?subject=Bewerbung"&gt;kontakt@example.org&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze bei deinem E-Mail-Link den Betreff <code>Bewerbung</code>. Die Adresse bleibt im Linktext sichtbar.</p>',
-        build(13), [C('Ein mailto-Link hat den Betreff Bewerbung', function (d) { return some(d, 'a[href]', function (a) { var h = href(a), q = h.indexOf('?'); return /^mailto:/i.test(h) && q >= 0 && new URLSearchParams(h.slice(q + 1)).get('subject') === 'Bewerbung'; }); })],
-        { fromPrev: true, bilder: true, speicher: 18 }),
-      S('E', 'Zurück zum Seitenanfang',
-        '<p><strong>Freiwillige Erweiterung:</strong> Ein Link mit <code>href="#"</code> führt zum Anfang derselben Seite. Das kann bei langen Seiten hilfreich sein.</p><pre><code>&lt;a href="#"&gt;Nach oben&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze am Ende deines Lebenslaufs einen Link „Nach oben“ mit <code>href="#"</code>.</p>',
-        build(14), [C('Ein Link mit href="#" hat einen passenden Linktext', function (d) { return some(d, 'a[href="#"]', function (a) { return /nach oben/i.test(text(a)); }); })],
-        { fromPrev: true, bilder: true, speicher: 19 }),
-      { titel: 'Modultest: Theorie', kurz: 'Theorie', badge: 'Modultest: Theorieteil', test: true, speicher: 12, fragen: [
-        { f: 'Welches Element erstellt einen Link?', o: ['a', 'p', 'img', 'h2'], r: 0, e: 'Das a-Element enthält den sichtbaren Linktext.' },
-        { f: 'Welches Attribut enthält das Linkziel?', o: ['alt', 'href', 'title', 'id'], r: 1, e: 'href gibt das Ziel des Links an.' },
-        { f: 'Was bewirkt target="_blank"?', o: ['Es löscht das Ziel', 'Es öffnet das Ziel normalerweise in einem neuen Tab oder Fenster', 'Es lädt immer eine Datei herunter', 'Es macht den Link unsichtbar'], r: 1, e: 'Der Browser entscheidet, ob ein Tab oder Fenster geöffnet wird.' },
-        { f: 'Was bewirkt rel="noopener" bei einem neuen Tab?', o: ['Es verhindert den Zugriff der neuen Seite auf das öffnende Fenster', 'Es fügt einen Ersatztext ein', 'Es färbt den Link', 'Es erstellt eine Sprungmarke'], r: 0, e: 'noopener schützt das öffnende Fenster vor Zugriff durch die neue Seite.' },
-        { f: 'Welche Adresse ist relativ?', o: ['https://example.org/kontakt.html', 'kontakt.html', 'https://example.org/', 'https://www.wikipedia.org/'], r: 1, e: 'kontakt.html bezeichnet eine Datei relativ zur HTML-Seite.' },
-        { f: 'Welcher Link passt zu id="schule"?', o: ['href="schule"', 'href="#schule"', 'href="id=schule"', 'href="#kontakt"'], r: 1, e: 'Bei einer Sprungmarke steht vor der id ein #.' },
-        { f: 'Welcher Linktext beschreibt sein Ziel am besten?', o: ['Hier klicken', 'Mehr', 'Website der Schule', 'Link'], r: 2, e: 'Ein verständlicher Linktext beschreibt das Ziel auch ohne umgebenden Text.' },
-        { f: 'Was macht das download-Attribut?', o: ['Es schlägt dem Browser einen Download des Ziels vor', 'Es erstellt die Datei automatisch', 'Es öffnet immer eine E-Mail', 'Es verhindert jeden Download'], r: 0, e: 'Ob heruntergeladen wird, hängt auch von Browser und Ziel ab.' }
+          C('lang="de" und meta charset sind vorhanden', function (d, c) { return /<html[^>]*\blang\s*=\s*["']?de/i.test(c) && !!d.head.querySelector('meta[charset]'); }),
+          C('Der title hat Text', function (d) { var t = d.head.querySelector('title'); return !!t && t.textContent.trim().length > 0; }),
+          C('Die Seite hat eine h1 und einen Absatz mit Text', function (d) { return n(d, 'h1') === 1 && some(d, 'p', function (p) { return p.textContent.trim().length > 0; }); }),
+          C('Ein Verweis führt relativ auf lebenslauf.html', function (d) { return some(d, 'a[href="lebenslauf.html"]', function (a) { return txt(a).length >= 5; }); }),
+          cBau], { start: KSTART }),
+      S('R', 'Inhaltsverzeichnis vollständig',
+        '<p>Bei einer langen Seite soll jeder Abschnitt erreichbar sein: Jede <code>h2</code> hat eine <code>id</code>, und im Verzeichnis gibt es für jede <code>h2</code> einen Verweis. Typische Fehler sind Tippfehler und falsche Groß- und Kleinschreibung. Ein Verweis auf eine nicht vorhandene <code>id</code> bleibt wirkungslos.</p>',
+        '<p><strong>Aufgabe:</strong> Dein Lebenslauf aus den M-Folien ist übernommen. Vervollständige ihn: Jede <code>h2</code> bekommt eine <code>id</code>, und dein Inhaltsverzeichnis enthält für jede <code>h2</code> einen Verweis.</p>',
+        sol(b10), [
+          C('Jede h2 hat eine gültige id, und keine id kommt doppelt vor', function (d) { return all(d, 'h2', function (h) { return /^[A-Za-z][\w-]*$/.test(h.id); }) && idsUnique(d); }),
+          C('Für jede h2 gibt es einen internen Verweis im Verzeichnis', function (d) { var l = internal(d); return all(d, 'h2', function (h) { return l.some(function (a) { return href(a) === '#' + h.id; }); }); }),
+          C('Jeder interne Verweis führt zu einer vorhandenen id', function (d) { return targetsOk(d); }),
+          cBau], { from: 9 }),
+      S('R', 'Barrierefreie Verweise',
+        '<p>Screenreader können alle Verweise einer Seite als Liste vorlesen. Deshalb muss jeder <strong>Linktext</strong> auch ohne Umgebung verständlich sein. Schlecht: „hier klicken“, „mehr“, „Link“. Gut: „Informationen zum Praktikum“.</p><ul><li>Öffnet ein Verweis einen <strong>neuen Tab</strong>, sage das im Linktext oder im <code>title</code>: „(öffnet in neuem Tab)“.</li><li>Bei <strong>Downloads</strong> nenne den Dateityp: „Lebenslauf als PDF herunterladen“.</li><li>Gleiche Linktexte dürfen nicht zu verschiedenen Zielen führen.</li></ul>',
+        '<p><strong>Aufgabe:</strong> Überarbeite die Verweise deiner Seite nach diesen Regeln.</p>',
+        sol(r4), [
+          C('Kein Linktext besteht nur aus Wörtern wie „hier“ oder „mehr“ (mindestens 4 Zeichen)', function (d) { return all(d, 'a', function (a) { return !GENERIC.test(txt(a)) && txt(a).length >= 4; }); }),
+          C('Jeder Verweis mit target="_blank" nennt „neuem Tab“ oder „neuem Fenster“ im Linktext oder title', function (d) { return all(d, 'a[target="_blank"]', function (a) { return /neu(em|es)\s+(tab|fenster)/i.test(txt(a) + ' ' + (a.getAttribute('title') || '')); }); }),
+          C('Jeder Download-Verweis nennt den Dateityp (z. B. PDF) im Linktext', function (d) { return all(d, 'a[download]', function (a) { return /\b(PDF|DOCX?|ZIP|JPE?G|PNG)\b/i.test(txt(a)); }); }),
+          C('Gleiche Linktexte führen zum gleichen Ziel', function (d) { return eindeutig(d); }),
+          cBau], prev),
+      S('E', 'E-Mail-Link: mailto',
+        '<p class="note"><em>Erweiterung:</em> Dieses Thema kommt in keinem Modul sonst vor, wird aber auf fast jeder Webseite verwendet. Es ist freiwillig.</p><p><code>href</code> kann mehr als Webseiten ansprechen. Mit dem Schema <code>mailto:</code> (<em>mail to</em>, Post an) öffnet ein Klick das Mailprogramm mit einer neuen Nachricht an die Adresse:</p><pre><code>&lt;a href="mailto:max.muster@example.org"&gt;E-Mail schreiben&lt;/a&gt;</code></pre><p>Hinter einem <code>?</code> kannst du Vorgaben ergänzen, z. B. den Betreff: <code>?subject=Bewerbung</code>. Leerzeichen schreibst du als <code>%20</code>. In der Vorschau blockiert der Browser solche Verweise vielleicht, nach dem Speichern funktionieren sie.</p>',
+        '<p><strong>Aufgabe:</strong> Lege einen neuen Abschnitt <code>h2</code> „Kontaktdaten“ an (mit <code>id</code> und Eintrag im Inhaltsverzeichnis). Darin steht ein Absatz mit einem <code>mailto</code>-Verweis auf <code>max.muster@example.org</code> mit dem Betreff „Bewerbung“. Linktext: „E-Mail schreiben“.</p>',
+        sol(e1), [C('Ein a hat href="mailto:…" mit gültiger Adresse und ?subject=', function (d) { return some(d, 'a[href^="mailto:"]', function (a) { return /^mailto:[^\s@?]+@[^\s@?]+\.[a-z]{2,}\?subject=\S+$/i.test(href(a)); }); }), cBau], prev),
+      S('E', 'Telefon-Link: tel',
+        '<p>Mit dem Schema <code>tel:</code> (<em>telephone</em>, Telefon) startet ein Klick auf Smartphones einen Anruf. Nach <code>tel:</code> steht die Nummer in internationaler Schreibweise ohne Leerzeichen: <code>+49</code> (Deutschland) statt der führenden Null.</p><pre><code>&lt;a href="tel:+491234567890"&gt;Anrufen&lt;/a&gt;</code></pre>',
+        '<p><strong>Aufgabe:</strong> Ergänze im Abschnitt „Kontaktdaten“ einen Absatz mit einem <code>tel</code>-Verweis auf die erfundene Nummer 01234 567890 (also <code>+491234567890</code>). Linktext: „Anrufen“.</p>',
+        sol(e2), [C('Ein a hat href="tel:" mit einer Nummer ohne Leerzeichen', function (d) { return some(d, 'a[href^="tel:"]', function (a) { return /^tel:\+?[0-9]{6,}$/.test(href(a)); }); }), cBau], prev),
+      S('E', 'Adresse und Nummer sichtbar machen',
+        '<p>Nicht jeder hat ein Mailprogramm oder telefoniert mit dem Gerät. Zeige deshalb die Adresse und die Nummer als <strong>Linktext</strong>, damit man sie lesen, abschreiben und kopieren kann. Die Nummer im Linktext darf Leerzeichen enthalten (<code>01234 567890</code>), im <code>href</code> nicht.</p>',
+        '<p><strong>Aufgabe:</strong> Ändere die Linktexte: Der <code>mailto</code>-Verweis zeigt die E-Mail-Adresse, der <code>tel</code>-Verweis die Telefonnummer.</p>',
+        sol(e3), [
+          C('Der Linktext des mailto-Verweises enthält die Adresse mit @', function (d) { return all(d, 'a[href^="mailto:"]', function (a) { return txt(a).indexOf('@') > -1; }); }),
+          C('Der Linktext des tel-Verweises enthält die Nummer (mindestens 6 Ziffern)', function (d) { return all(d, 'a[href^="tel:"]', function (a) { return txt(a).replace(/\D/g, '').length >= 6; }); }),
+          cBau], prev),
+      { titel: 'Modultest: Theorie', kurz: 'Theorie', badge: 'Modultest: Theorieteil', test: true, fragen: [
+        { f: 'Welches Element erzeugt einen Verweis?', o: ['link', 'a', 'href', 'url'], r: 1, e: 'a = anchor. href ist ein Attribut, kein Element.' },
+        { f: 'Wofür steht das Attribut href?', o: ['Es nennt das Ziel des Verweises (hypertext reference)', 'Es legt die Höhe fest', 'Es öffnet einen neuen Tab', 'Es nennt den Titel der Seite'], r: 0, e: 'href = hypertext reference.' },
+        { f: 'Was bewirkt target="_blank"?', o: ['Der Verweis ist leer', 'Das Ziel öffnet in einem neuen Tab oder Fenster', 'Das Ziel öffnet im selben Tab', 'Das Ziel wird heruntergeladen'], r: 1, e: '_self ist der Standard (selber Tab), _blank öffnet neu.' },
+        { f: 'Welcher Verweis ist ein interner Verweis?', o: ['<a href="https://www.example.org/">', '<a href="#schule">', '<a href="mailto:a@b.de">', '<a href="seite.pdf">'], r: 1, e: 'Mit # springt man zu einer id auf derselben Seite.' },
+        { f: 'Was gilt für das Attribut id?', o: ['Jeder Wert darf nur einmal in der Datei vorkommen', 'Es gehört nur an h1', 'Es muss eine Zahl sein', 'Groß- und Kleinschreibung ist egal'], r: 0, e: 'id = Kennung: eindeutig, und Schule ist nicht schule.' },
+        { f: 'Wozu dient rel="noopener noreferrer" bei target="_blank"?', o: ['Es macht den Verweis fett', 'Die neue Seite bekommt keinen Zugriff auf deine Seite und erfährt nicht, woher der Besucher kommt', 'Es lädt eine Datei herunter', 'Es verbirgt den Verweis'], r: 1, e: 'rel = relationship: noopener schützt deine Seite, noreferrer verrät die Herkunft nicht.' },
+        { f: 'Was ist ein relativer Verweis?', o: ['Ein Verweis mit https:// und Domain', 'Ein Verweis, der vom aktuellen Dokument aus beschrieben wird, z. B. kontakt.html', 'Ein Verweis auf eine E-Mail-Adresse', 'Ein Verweis ohne Linktext'], r: 1, e: 'Relative URLs führen zu Dateien der eigenen Website.' },
+        { f: 'Welcher Linktext ist barrierefrei?', o: ['hier klicken', 'mehr', 'Informationen zum Praktikum', 'Link'], r: 2, e: 'Ein Linktext muss auch ohne Umgebung verständlich sein.' },
+        { f: 'Wohin führt href="#" allein?', o: ['Zum Seitenanfang', 'Zur nächsten Seite', 'Zur Startseite der Website', 'Nirgendwohin, der Verweis ist ungültig'], r: 0, e: 'href="#" springt zum Anfang der Seite.' },
+        { f: 'Was bewirkt das Attribut download?', o: ['Das Ziel öffnet in neuem Tab', 'Der Browser speichert das Ziel, statt es anzuzeigen', 'Der Verweis wird rot', 'Das Ziel wird gelöscht'], r: 1, e: 'download hat keinen Wert und ist für Dateien gedacht.' }
       ] },
-      S('E', 'Modultest: Praxis – Verweise im Lebenslauf',
-        '<p>Überarbeite deinen Lebenslauf. Kontrolliere die Ziele auch selbst: Die automatische Prüfung kann nicht feststellen, ob eine externe Website erreichbar oder ein Linktext sinnvoll ist. Prüfe Sprungmarken bei Bedarf in der gespeicherten Datei.</p><p>Zur Erinnerung: Ein Link auf eine Überschrift und ein externer Link können so aussehen:</p><pre><code>&lt;a href="#interessen"&gt;Zu meinen Interessen&lt;/a&gt;\n...\n&lt;h2 id="interessen"&gt;Interessen&lt;/h2&gt;\n&lt;a href="https://example.org"&gt;Website der Schule&lt;/a&gt;</code></pre>',
-        '<p><strong>Aufgabe:</strong> Ergänze ein Inhaltsverzeichnis mit mindestens drei Links zu verschiedenen Überschriften und eine Verweissammlung mit mindestens zwei externen Weblinks. Einer öffnet einen neuen Tab, nennt das im Linktext und hat <code>rel="noopener noreferrer"</code>. Verwende verständliche Linktexte.</p>',
-        build(9), [cToc, cIds,
-          C('Mindestens zwei Weblinks haben Linktext', function (d) { return list(d, 'a[href]').filter(function (a) { return web(a) && useful(a); }).length >= 2; }),
-          C('Ein Weblink öffnet einen angekündigten neuen Tab und hat noopener und noreferrer', function (d) { return some(d, 'a[href]', function (a) { return web(a) && blank(a) && newTabText(a) && rel(a, 'noopener') && rel(a, 'noreferrer'); }); }),
-          C('Alle Links haben Text statt „hier klicken“ oder „Link“', function (d) { var a = list(d, 'a'); return a.length > 0 && a.every(useful); })],
-        { from: 11, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil', bilder: true, speicher: 13 }),
-      { titel: 'Reflexion', reflexion: true, speicher: 14,
-        items: ['Links mit a und href erstellen.', 'absolute und relative URLs unterscheiden.', 'Sprungmarken mit id und href verwenden.', 'ein Inhaltsverzeichnis mit internen Links erstellen.', 'verständliche Linktexte schreiben und neue Tabs ankündigen.', 'erklären, wie ein Link zu einer Datei funktioniert.'] }
+      S('E', 'Modultest: Praxis – Mein Lebenslauf mit Verweisen',
+        '<p>Zum Abschluss verknüpfst du deinen Lebenslauf mit Stationen deines Lebens. Dafür nimmst du erfundene Adressen auf <code>example.org</code>. Prüfe die fertige Datei zusätzlich mit dem <a href="https://validator.w3.org" target="_blank" rel="noopener noreferrer">W3C Markup Validation Service</a> (neuer Tab).</p>',
+        '<p><strong>Aufgabe:</strong> Dein Lebenslauf aus den R-Folien ist übernommen. Ergänze einen Abschnitt <code>h2</code> „Meine Stationen“ mit einer Liste von mindestens drei externen Verweisen zu Webseiten, die zu Stationen deines Lebens passen (Schule, Verein, Praktikum). Die Verweise öffnen in neuem Tab, sind barrierefrei beschriftet und nutzen <code>rel</code>. Der neue Abschnitt bekommt eine <code>id</code> und einen Eintrag im Inhaltsverzeichnis.</p>',
+        sol(px), [
+          C('Mindestens drei externe Verweise stehen in einer Liste', function (d) { return some(d, 'ul, ol', function (l) { return list(l, 'li a[href]').filter(isExt).length >= 3; }); }),
+          C('Das Inhaltsverzeichnis hat mindestens fünf interne Verweise', function (d) { return internal(d).length >= 5; }),
+          C('Jeder Verweis mit target="_blank" hat rel mit noopener', function (d) { return blankRel(d); }),
+          C('Ein Verweis „Nach oben“ ist vorhanden', function (d) { return n(d, 'a[href="#"]') >= 1; }),
+          cBau], { from: 13, g: 'T', kurz: 'Praxis', badge: 'Modultest: Praxisteil (E)' }),
+      { titel: 'Reflexion', reflexion: true,
+        items: ['die HTML-Elemente zur Erstellung einer Verlinkung benennen.', 'die Attribute zur Erstellung einer Verlinkung benennen.', 'zwischen internen und externen Verweisen unterscheiden.', 'Verweise mit dem Editor in eine HTML-Seite einbinden.', 'die Attribute in Bezug auf Verweise einsetzen.', 'Verweise im Sinne der Barrierefreiheit in HTML-Seiten einbinden.'] }
     ]
   });
 })();
+
+
+

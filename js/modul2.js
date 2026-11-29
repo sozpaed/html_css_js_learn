@@ -32,6 +32,7 @@
     }
     return st.length === 0;
   }
+  window.HCLIB = { baumOk: baumOk };
   var cBau = C('Alle Tags sind geschlossen und stehen am richtigen Platz (li in ul/ol, td/th in tr, tr in table)', function (d, c) { return baumOk(c); });
 
   /* Ausgangspunkt: der Lebenslauf aus dem Praxisteil von Modul 1 */
@@ -183,3 +184,6 @@
     ]
   });
 })();
+
+
+

@@ -1,277 +1,851 @@
+/* Plattform-Logik für Lernpfad HTML, CSS und JavaScript - Mein Lebenslauf */
 (function () {
   'use strict';
-  var M = window.MODULES, K = 'hcjs:', timer;
+  
+  window.MODULES = window.MODULES || [];
+  var M = window.MODULES;
+  var K = 'hcjs:';
+  
   function $(s) { return document.querySelector(s); }
+  function $$(s) { return document.querySelectorAll(s); }
   function get(k, d) { try { var v = localStorage.getItem(K + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} }
-  function storageIndex(m, s) {
-    var st = M[m] && M[m].schritte[s];
-    return st && typeof st.speicher === 'number' ? st.speicher : s;
+  
+  // Storage & State
+  var savedCur = get('cur', 'dash');
+  var viewMode = (savedCur === 'dash' || typeof savedCur === 'string') ? 'dash' : 'mod';
+  var curMod = Array.isArray(savedCur) ? savedCur[0] : 0;
+  var curStep = Array.isArray(savedCur) ? savedCur[1] : 0;
+  
+  if (curMod < 0 || curMod >= M.length) curMod = 0;
+  if (M[curMod] && (!M[curMod].schritte || curStep >= M[curMod].schritte.length)) curStep = 0;
+  
+  var currentFile = 'html'; // 'html', 'css', 'js'
+  var SAMPLE = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0d6efd"/><circle cx="50" cy="50" r="30" fill="#ffffff"/><text x="50" y="55" font-size="14" text-anchor="middle" fill="#0d6efd">Foto</text></svg>';
+  var IMG = get('imgs', {});
+  
+  // Helper for group code
+  function gOf(s) {
+    if (s.reflexion) return 'X';
+    if (s.test) return 'T1';
+    if (s.g === 'T' || s.kurz === 'Praxis') return 'T2';
+    return s.level || 'M';
   }
-  function stepIndex(m, id) {
-    if (!M[m]) return -1;
-    for (var i = 0; i < M[m].schritte.length; i++) {
-      if (storageIndex(m, i) === id) return i;
-    }
-    return -1;
-  }
-  var savedCur = get('cur', [0, 0]);
-  var cur = Array.isArray(savedCur) ? [savedCur[0], stepIndex(savedCur[0], savedCur[1])] : [0, 0];
-  if (!M[cur[0]] || !M[cur[0]].schritte[cur[1]]) cur = [0, 0];
-  function key(m, s) { return m + '-' + storageIndex(m, s); }
-  function step() { return M[cur[0]].schritte[cur[1]]; }
-  var LV = { M: 'Mindeststandard (M)', R: 'Regelstandard (R)', E: 'Expertenstandard (E)' };
+  
+  var GROUP_NAMES = {
+    'M': 'M - Grundlagen',
+    'R': 'R - Zusammenführung',
+    'E': 'E - Erweiterungen',
+    'T1': 'Modultest: Theorie',
+    'T2': 'Modultest: Praxis',
+    'X': 'Reflexion'
+  };
+  
+  var GROUP_ORDER = ['M', 'R', 'E', 'T1', 'T2', 'X'];
 
-  /* Herkunft des Codes: from = Index einer Folie, fromPrev = vorige Folie */
-  function fromIdx(m, s) {
-    var st = M[m].schritte[s];
-    if (typeof st.from === 'number') return st.from;
-    return st.fromPrev && s > 0 ? s - 1 : -1;
+  // Chapter Definitions
+  var CHAPTERS = [
+    {
+      id: 'html',
+      num: 'Teil 1',
+      title: 'Das Grundgerüst mit HTML',
+      desc: 'Module 1 bis 3: Dokumentarchitektur, semantische Tags, Listen, Tabellen, Bilder und Verlinkungen.',
+      modules: [0, 1, 2],
+      color: '#e34f26'
+    },
+    {
+      id: 'css',
+      num: 'Teil 2',
+      title: 'Gestaltung mit CSS',
+      desc: 'Modul 4: Einstieg in CSS, Farben, Schriften, Textformatierung, Abstände und Auslagerung.',
+      modules: [3],
+      color: '#0284c7'
+    },
+    {
+      id: 'js',
+      num: 'Teil 3',
+      title: 'Einbindung von JavaScript',
+      desc: 'Module 5 bis 8: Interaktivität, Variablen, Ereignisse, Funktionen, Schleifen & Formulare.',
+      modules: [4, 5, 6, 7],
+      color: '#d97706'
+    },
+    {
+      id: 'expert',
+      num: 'Teil 4',
+      title: 'Wahlprojekte (Expertenstufe)',
+      desc: 'Modul 9: Interaktive Praxisprojekte (Einmaleins, ggT, Notenschnitt, Zahlenraten, Stein-Schere-Papier).',
+      modules: [8],
+      color: '#9333ea'
+    }
+  ];
+
+  function getChapterForModule(mIdx) {
+    if (mIdx >= 0 && mIdx <= 2) return CHAPTERS[0];
+    if (mIdx === 3) return CHAPTERS[1];
+    if (mIdx >= 4 && mIdx <= 7) return CHAPTERS[2];
+    if (mIdx === 8) return CHAPTERS[3];
+    return CHAPTERS[0];
   }
-  function startCode(m, s) {
-    var fm = M[m].schritte[s].fromMod;
-    if (fm) return get('code:' + key(fm[0], fm[1]), M[fm[0]].schritte[fm[1]].loesung);
-    var f = fromIdx(m, s);
-    if (f >= 0) return get('code:' + key(m, f), M[m].schritte[f].loesung);
-    return M[m].schritte[s].start;
+
+
+  function key(m, s) { return m + '-' + s; }
+  function step() { return M[curMod] && M[curMod].schritte[curStep]; }
+
+  // Check if step is done
+  function isDone(m, s) {
+    var st = M[m] && M[m].schritte[s];
+    if (!st) return false;
+    if (st.reflexion) {
+      // Done if at least one reflexion radio is selected
+      for (var i = 0; i < (st.items || []).length; i++) {
+        if (get('refl:' + m + '-' + i, null) !== null) return true;
+      }
+      return false;
+    }
+    if (st.test) {
+      return get('test:' + m, null) !== null;
+    }
+    return get('done:' + key(m, s), false);
   }
-  function inherited(m, s) {
-    var out = [], f = fromIdx(m, s);
-    while (f >= 0) { out = out.concat(M[m].schritte[f].checks || []); f = fromIdx(m, f); }
+
+  // Get index of steps in group
+  function groupStepIndices(m, g) {
+    var out = [];
+    if (!M[m]) return out;
+    M[m].schritte.forEach(function (s, idx) {
+      if (gOf(s) === g) out.push(idx);
+    });
     return out;
   }
 
-  /* Syntax-Highlighting (HTML) */
-  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function sp(c, t) { return '<span class="' + c + '">' + esc(t) + '</span>'; }
-  function hlAttrs(a) {
-    return a.replace(/(\s+)|([^\s=]+)(?:(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'=]+))?/g, function (m, ws, name, eq, val) {
-      return ws ? ws : sp('a', name) + (eq ? esc(eq) : '') + (val ? sp('s', val) : '');
+  // Check group completion
+  function isGroupDone(m, g) {
+    var idxs = groupStepIndices(m, g);
+    if (idxs.length === 0) return false;
+    return idxs.every(function (i) { return isDone(m, i); });
+  }
+
+  // Navigation handlers
+    function switchToDashboard() {
+    viewMode = 'dash';
+    set('cur', 'dash');
+    document.body.removeAttribute('data-chapter');
+    $('#dashboardSec').hidden = false;
+    $('#modulSec').hidden = true;
+    var subNavBox = $('#subNavBox');
+    if (subNavBox) subNavBox.hidden = true;
+    renderTopNav();
+    renderDashboard();
+    $('#main').focus();
+  }
+
+    function switchToModule(modIdx, stepIdx) {
+    viewMode = 'mod';
+    curMod = modIdx;
+    if (stepIdx === undefined) {
+      var g = 'M';
+      var savedGStep = get('grp:' + curMod + g, 0);
+      curStep = savedGStep < M[curMod].schritte.length ? savedGStep : 0;
+    } else {
+      curStep = stepIdx;
+    }
+    set('cur', [curMod, curStep]);
+    var ch = getChapterForModule(curMod);
+    document.body.setAttribute('data-chapter', ch.id);
+
+    $('#dashboardSec').hidden = true;
+    $('#modulSec').hidden = false;
+    var subNavBox = $('#subNavBox');
+    if (subNavBox) subNavBox.hidden = false;
+    renderTopNav();
+    renderSubNav();
+    showStep();
+    $('#main').focus();
+  }
+
+  // Top Navigation (Header)
+    function renderTopNav() {
+    var nav = $('#topNav');
+    nav.textContent = '';
+    
+    // Dashboard Button
+    var btnDash = document.createElement('button');
+    btnDash.type = 'button';
+    btnDash.className = 'nav-btn-dash';
+    btnDash.textContent = 'Dashboard';
+    if (viewMode === 'dash') btnDash.setAttribute('aria-current', 'page');
+    btnDash.onclick = switchToDashboard;
+    nav.appendChild(btnDash);
+
+    // Module Buttons 1 to 9
+    M.forEach(function (mod, idx) {
+      var ch = getChapterForModule(idx);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-btn-mod nav-ch-' + ch.id;
+      btn.setAttribute('data-ch', ch.id);
+      btn.innerHTML = '<span class="ch-dot"></span><span>Modul ' + (idx + 1) + '</span>';
+      if (viewMode === 'mod' && curMod === idx) btn.setAttribute('aria-current', 'page');
+      btn.onclick = function () { switchToModule(idx); };
+      nav.appendChild(btn);
     });
   }
-  function hl(src) {
-    var out = '', last = 0, m, re = /<!--[\s\S]*?-->|<![^>]*>|<(\/?)([A-Za-z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>/g;
-    while ((m = re.exec(src))) {
-      out += esc(src.slice(last, m.index)); last = re.lastIndex;
-      if (m[0].indexOf('<!') === 0) { out += sp(m[0].indexOf('<!--') === 0 ? 'c' : 'd', m[0]); continue; }
-      out += sp('t', '<' + m[1] + m[2]) + hlAttrs(m[3]) + sp('t', '>');
+
+  // Sub Navigation (Right Sidebar)
+  function renderSubNav() {
+    var nav = $('#subNav');
+    nav.textContent = '';
+    if (!M[curMod]) return;
+
+    var curSt = step();
+    var curG = curSt ? gOf(curSt) : 'M';
+
+    GROUP_ORDER.forEach(function (g) {
+      var idxs = groupStepIndices(curMod, g);
+      if (idxs.length === 0) return; // Skip empty groups for this module
+
+      var doneCount = 0;
+      idxs.forEach(function (i) { if (isDone(curMod, i)) doneCount++; });
+      var allDone = doneCount === idxs.length;
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      
+      var labelText = GROUP_NAMES[g] || g;
+      if (idxs.length > 1) labelText += ' (' + doneCount + '/' + idxs.length + ')';
+      
+      btn.innerHTML = '<span>' + labelText + '</span>' + (allDone ? '<span class="done-mark">✓</span>' : '');
+      if (viewMode === 'mod' && curG === g) btn.setAttribute('aria-current', 'step');
+
+      btn.onclick = function () {
+        var lastGStep = get('grp:' + curMod + g, idxs[0]);
+        var targetStep = idxs.indexOf(lastGStep) > -1 ? lastGStep : idxs[0];
+        switchToModule(curMod, targetStep);
+      };
+
+      nav.appendChild(btn);
+    });
+  }
+
+  // Dashboard Renderer
+    function renderDashboard() {
+    var container = $('#dashboardGrid');
+    container.textContent = '';
+
+    CHAPTERS.forEach(function (ch) {
+      var chSec = document.createElement('div');
+      chSec.className = 'dash-chapter-section dash-ch-' + ch.id;
+      chSec.setAttribute('data-ch', ch.id);
+
+      var headerHtml = '<div class="dash-chapter-header">';
+      headerHtml += '<span class="dash-chapter-tag">' + ch.num + '</span>';
+      headerHtml += '<div class="dash-chapter-title-group">';
+      headerHtml += '<h3>' + ch.title + '</h3>';
+      headerHtml += '<p class="dash-chapter-desc">' + ch.desc + '</p>';
+      headerHtml += '</div></div>';
+
+      var gridHtml = '<div class="dash-grid"></div>';
+      chSec.innerHTML = headerHtml + gridHtml;
+
+      var grid = chSec.querySelector('.dash-grid');
+
+      ch.modules.forEach(function (mIdx) {
+        var mod = M[mIdx];
+        if (!mod) return;
+
+        var card = document.createElement('div');
+        card.className = 'mod-card mod-card-' + ch.id;
+
+        var html = '<div class="mod-card-body">';
+        html += '<div class="mod-card-header-badge">Modul ' + (mIdx + 1) + '</div>';
+        html += '<h3>' + mod.titel + '</h3>';
+        html += '<ul class="dash-checklist">';
+
+        GROUP_ORDER.forEach(function (g) {
+          var idxs = groupStepIndices(mIdx, g);
+          if (idxs.length === 0) return;
+
+          var doneCount = 0;
+          idxs.forEach(function (i) { if (isDone(mIdx, i)) doneCount++; });
+          var isComplete = doneCount === idxs.length;
+
+          var gTitle = GROUP_NAMES[g] || g;
+          var badgeText = isComplete ? '✓ Erledigt' : (doneCount + '/' + idxs.length);
+          var badgeClass = isComplete ? 'status-done' : 'status-open';
+
+          html += '<li><span>' + gTitle + '</span><span class="status-badge ' + badgeClass + '">' + badgeText + '</span></li>';
+        });
+
+        html += '</ul></div>';
+        html += '<button type="button" class="btn-open-mod">Modul ' + (mIdx + 1) + ' öffnen →</button>';
+
+        card.innerHTML = html;
+        card.querySelector('.btn-open-mod').onclick = function () { switchToModule(mIdx); };
+        grid.appendChild(card);
+      });
+
+      container.appendChild(chSec);
+    });
+  }
+
+    // Syntax Highlighting (HTML, CSS, JS)
+  function hl(code, file) {
+    if (!code) return '';
+    var c = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    file = file || 'html';
+
+    if (file === 'css') {
+      return c.replace(/(\/\*[\s\S]*?\*\/)|("[^"]*"|'[^']*')|([a-zA-Z0-9_-]+)(?=\s*:)|(#[\w-]+|\.[\w-]+)/g, function(m, cmt, str, prop, sel) {
+        if (cmt) return '<span class="hl-cmt">' + cmt + '</span>';
+        if (str) return '<span class="hl-str">' + str + '</span>';
+        if (prop) return '<span class="hl-attr">' + prop + '</span>';
+        if (sel) return '<span class="hl-tag">' + sel + '</span>';
+        return m;
+      });
     }
-    return out + esc(src.slice(last)) + '\n';
+
+    if (file === 'js') {
+      return c.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("[^"]*"|'[^']*'|`[^`]*`)|(\b\d+\.?\d*\b)|(\b(?:var|let|const|function|return|if|else|for|while|do|switch|case|break|continue|new|this|try|catch|finally|throw|typeof|instanceof|void|delete|in)\b)/g, function(m, cmt, str, num, keyw) {
+        if (cmt) return '<span class="hl-cmt">' + cmt + '</span>';
+        if (str) return '<span class="hl-str">' + str + '</span>';
+        if (num) return '<span class="hl-num">' + num + '</span>';
+        if (keyw) return '<span class="hl-kw">' + keyw + '</span>';
+        return m;
+      });
+    }
+
+    return c.replace(/(&lt;!--[\s\S]*?--&gt;)|("[^"]*"|'[^']*')|(&lt;\/?[a-zA-Z0-9-]+)|([a-zA-Z-]+)(?==)/g, function(m, cmt, str, tag, attr) {
+      if (cmt) return '<span class="hl-cmt">' + cmt + '</span>';
+      if (str) return '<span class="hl-str">' + str + '</span>';
+      if (tag) return '<span class="hl-tag">' + tag + '</span>';
+      if (attr) return '<span class="hl-attr">' + attr + '</span>';
+      return m;
+    });
   }
-  function paint() {
-    var ta = $('#editor'), pre = $('#hl');
-    $('#hlcode').innerHTML = hl(ta.value);
-    pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft;
+
+  function updateHl() {
+    var code = $('#editor').value;
+    $('#hlcode').innerHTML = hl(code, currentFile);
   }
-  /* Bilder: Beispielbild und eigene Bilder bleiben im Browser (localStorage) */
-  var SAMPLE = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#dfe6f3"/><circle cx="150" cy="115" r="55" fill="#8da2c8"/><path d="M45 285c0-65 48-105 105-105s105 40 105 105z" fill="#8da2c8"/></svg>');
-  var IMG = get('imgs', {});
-  function bilder() { return ['beispiel.svg'].concat(Object.keys(IMG)); }
+
+  // Code retrieval & resolution for steps
+  function resolveStartCode(m, sIdx) {
+    var st = M[m].schritte[sIdx];
+    if (st.start !== undefined) return st.start;
+    
+    if (st.fromPrev && sIdx > 0) {
+      return getCode(m, sIdx - 1);
+    }
+    if (st.from !== undefined) {
+      return getCode(m, st.from);
+    }
+    if (st.fromMod) {
+      var targetMod = st.fromMod[0];
+      var targetStep = st.fromMod[1];
+      return getCode(targetMod, targetStep);
+    }
+    return '';
+  }
+
+  function getCode(m, sIdx, file) {
+    file = file || 'html';
+    var k = 'code:' + key(m, sIdx) + (file !== 'html' ? ':' + file : '');
+    var saved = get(k, null);
+    if (saved !== null) return saved;
+    return resolveStartCode(m, sIdx);
+  }
+
+  function setCode(m, sIdx, val, file) {
+    file = file || 'html';
+    var k = 'code:' + key(m, sIdx) + (file !== 'html' ? ':' + file : '');
+    set(k, val);
+  }
+
+  // Preview generator
   function previewCode() {
-    var c = $('#editor').value, m = { 'beispiel.svg': SAMPLE }, k;
-    for (k in IMG) m[k] = IMG[k];
-    Object.keys(m).forEach(function (nm) { ['"', "'"].forEach(function (q) { c = c.split(q + nm + q).join(q + m[nm] + q); }); });
-    // srcdoc resolves #fragments against the parent page unless they explicitly target srcdoc.
-    var d = new DOMParser().parseFromString(c, 'text/html'), anchors = d.querySelectorAll('a[href^="#"]');
+    var c = $('#editor').value;
+    var m = { 'beispiel.svg': SAMPLE };
+    for (var k in IMG) m[k] = IMG[k];
+    
+    Object.keys(m).forEach(function (nm) {
+      ['"', "'"].forEach(function (q) {
+        c = c.split(q + nm + q).join(q + m[nm] + q);
+      });
+    });
+
+    // Handle CSS file if dateien includes css
+    var st = step();
+    if (st && st.dateien && st.dateien.indexOf('css') !== -1) {
+      var cssContent = getCode(curMod, curStep, 'css');
+      c = c.replace('</head>', '<style>' + cssContent + '</style></head>');
+    }
+
+    // Handle JS file if dateien includes js
+    if (st && st.dateien && st.dateien.indexOf('js') !== -1) {
+      var jsContent = getCode(curMod, curStep, 'js');
+      c = c.replace('</body>', '<script>' + jsContent + '</script></body>');
+    }
+
+    // Capture console output in iframe
+    var consoleScript = '<script>(function(){\n' +
+      'var _log = console.log, _err = console.error;\n' +
+      'console.log = function() { var args = Array.prototype.slice.call(arguments); window.parent.postMessage({type:"log", msg: args.join(" ")}, "); _log.apply(console, arguments); };\n' +
+      'window.onerror = function(msg, url, line) { window.parent.postMessage({type:"error", msg: msg + " (Zeile " + line + ")"}, "); };\n' +
+      '})();</script>';
+    c = c.replace('<head>', '<head>' + consoleScript);
+
+    // Fix anchors inside srcdoc
+    var d = new DOMParser().parseFromString(c, 'text/html');
+    var anchors = d.querySelectorAll('a[href^="#"]');
     if (anchors.length) {
-      [].forEach.call(anchors, function (a) { a.setAttribute('href', 'about:srcdoc' + a.getAttribute('href')); });
+      [].forEach.call(anchors, function (a) {
+        a.setAttribute('href', 'about:srcdoc' + a.getAttribute('href'));
+      });
       c = (d.doctype ? new XMLSerializer().serializeToString(d.doctype) : '') + d.documentElement.outerHTML;
     }
+
     return c;
   }
-  function preview() { $('#vorschau').srcdoc = previewCode(); }
-  function renderBilder() { $('#bildListe').textContent = bilder().join(', '); }
 
-  function gOf(st) { return st.g || (st.reflexion ? 'X' : st.test ? 'T' : st.level); }
-  var ORDER = ['M', 'R', 'E', 'T', 'X'];
-  function groupIdx(m, g) { var out = []; M[m].schritte.forEach(function (s, i) { if (gOf(s) === g) out.push(i); }); return out; }
-  function isDone(m, i) { return get('done:' + key(m, i), false); }
-  function go(m, i) { cur = [m, i]; set('cur', [m, storageIndex(m, i)]); show(); $('#main').focus(); }
-
-  function renderNav() {
-    var nav = $('#nav'); nav.textContent = '';
-    M.forEach(function (mod, mi) {
-      var h = document.createElement('h2'); h.textContent = mod.titel; nav.appendChild(h);
-      var ul = document.createElement('ul');
-      ORDER.forEach(function (g) {
-        var idx = groupIdx(mi, g); if (!idx.length) return;
-        var done = idx.filter(function (i) { return isDone(mi, i); }).length;
-        var li = document.createElement('li'), b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = mod.gruppen[g] + (idx.length > 1 ? ' (' + done + '/' + idx.length + ')' : '') + (done === idx.length ? ' ✓' : '');
-        if (mi === cur[0] && gOf(step()) === g) b.setAttribute('aria-current', 'step');
-        b.onclick = function () { var r = stepIndex(mi, get('grp:' + mi + g, storageIndex(mi, idx[0]))); go(mi, idx.indexOf(r) > -1 ? r : idx[0]); };
-        li.appendChild(b); ul.appendChild(li);
-      });
-      nav.appendChild(ul);
-    });
+  function updatePreview() {
+    $('#vorschau').srcdoc = previewCode();
   }
 
-  function renderFolien() {
-    var mod = M[cur[0]], g = gOf(step()), box = $('#folien'), idx = groupIdx(cur[0], g), last = mod.schritte.length - 1;
-    box.textContent = ''; box.hidden = g === 'X';
-    if (g === 'X') return;
-    function mk(txt, fn, cls) { var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = fn; if (cls) b.className = cls; return b; }
-    if (cur[1] > 0) {
-      var p = cur[1] - 1, pg = gOf(mod.schritte[p]);
-      box.appendChild(mk(pg === g ? '← Zurück' : '← Zurück zu ' + mod.gruppen[pg], function () { go(cur[0], p); }));
-    }
-    if (idx.length > 1) {
-      var row = document.createElement('span'); row.className = 'nums';
-      idx.forEach(function (i, n) {
-        var s = mod.schritte[i], d = isDone(cur[0], i), b = mk((d ? '✓ ' : '') + (s.kurz || (n + 1)), function () { go(cur[0], i); }, 'num');
-        b.title = s.titel; b.setAttribute('aria-label', 'Folie ' + (n + 1) + ' von ' + idx.length + ': ' + s.titel + (d ? ', erledigt' : ''));
-        if (i === cur[1]) b.setAttribute('aria-current', 'step');
-        row.appendChild(b);
-      });
-      box.appendChild(row);
-    }
-    if (cur[1] < last) {
-      var q = cur[1] + 1, qg = gOf(mod.schritte[q]);
-      box.appendChild(mk(qg === g ? 'Weiter →' : 'Weiter zu ' + mod.gruppen[qg] + ' →', function () { go(cur[0], q); }, 'next'));
-    }
-  }
+  // Show Step
+  function showStep() {
+    var st = step();
+    if (!st) return;
 
-  function show() {
-    var mod = M[cur[0]], st = step(), k = key(cur[0], cur[1]);
-    renderNav();
+    var curG = gOf(st);
+    set('grp:' + curMod + curG, curStep);
+
+    $('#modTitle').textContent = M[curMod].titel;
     $('#stepTitle').textContent = st.titel;
-    $('#modTitle').textContent = mod.titel;
-    var lv = $('#level');
-    lv.textContent = st.badge || (st.reflexion ? 'Reflexion' : LV[st.level]);
-    lv.className = 'badge ' + (st.reflexion ? 'X' : st.test ? 'T' : st.level);
-    set('grp:' + cur[0] + gOf(st), storageIndex(cur[0], cur[1])); renderFolien();
+    $('#level').textContent = st.badge || (st.reflexion ? 'Reflexion' : st.test ? 'Modultest: Theorie' : GROUP_NAMES[curG]);
+    $('#level').className = 'badge ' + (st.reflexion ? 'X' : st.test ? 'T1' : st.level || 'M');
+
+    // Display areas toggles
     $('#lernen').hidden = !!(st.reflexion || st.test);
     $('#testSec').hidden = !st.test;
     $('#reflexion').hidden = !st.reflexion;
-    if (st.reflexion) return renderRefl(st);
-    if (st.test) return renderTest(st);
-    $('#info').innerHTML = st.info; $('#aufgabe').innerHTML = st.aufgabe;
-    $('#carry').hidden = fromIdx(cur[0], cur[1]) < 0 && !st.fromMod;
-    $('#bildPanel').hidden = !st.bilder; renderBilder();
-    showName();
-    $('#editor').value = get('code:' + k, startCode(cur[0], cur[1]));
-    $('#ergebnis').textContent = ''; $('#status').textContent = ''; $('#loesung').open = false; $('#loesungCode').textContent = '';
-    paint(); preview();
-  }
 
-  function pruefen() {
-    var st = step(), c = $('#editor').value, d = new DOMParser().parseFromString(c, 'text/html'), all = true, ul = $('#ergebnis'), ctx = { bilder: bilder() };
-    ul.textContent = '';
-    function line(ok, t) {
-      var li = document.createElement('li'); li.className = ok ? 'ok' : 'fail';
-      li.textContent = (ok ? '✓ ' : '✗ ') + t; ul.appendChild(li); if (!ok) all = false;
+    // Control bar buttons visibility
+    $('#pruefen').hidden = !!(st.reflexion || st.test);
+    $('#zeigen').hidden = !!(st.reflexion || st.test);
+    $('#reset').hidden = !!(st.reflexion || st.test);
+    $('#download').hidden = false;
+
+    renderSubNav();
+    renderFolienKnöpfe();
+
+    if (st.reflexion) {
+      renderReflexion(st);
+    } else if (st.test) {
+      renderTest(st);
+    } else {
+      // Normal code step
+      currentFile = 'html';
+      var hasCSS = st.dateien && st.dateien.indexOf('css') !== -1;
+      var hasJS = st.dateien && st.dateien.indexOf('js') !== -1;
+
+      var fileTabs = $('#fileTabs');
+      fileTabs.hidden = !(hasCSS || hasJS);
+      if (hasCSS || hasJS) {
+        fileTabs.querySelector('[data-file="css"]').hidden = !hasCSS;
+        fileTabs.querySelector('[data-file="js"]').hidden = !hasJS;
+        fileTabs.querySelectorAll('.tab-btn').forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-file') === 'html');
+        });
+      }
+
+      $('#info').innerHTML = st.info || '';
+      $('#aufgabe').innerHTML = st.aufgabe || '';
+      $('#editor').value = getCode(curMod, curStep, 'html');
+      $('#carry').hidden = !(st.fromPrev || st.from !== undefined || st.fromMod);
+      $('#bildPanel').hidden = !st.bilder;
+
+      updateHl();
+      updatePreview();
     }
-    st.checks.forEach(function (ch) { var ok = false; try { ok = !!ch.test(d, c, ctx); } catch (e) {} line(ok, ch.text); });
-    var inh = inherited(cur[0], cur[1]);
-    if (inh.length) {
-      var bad = inh.filter(function (ch) { try { return !ch.test(d, c, ctx); } catch (e) { return true; } });
-      if (bad.length) bad.forEach(function (ch) { line(false, 'Bisher erarbeitet: ' + ch.text); });
-      else line(true, 'Alles Bisherige ist noch vorhanden');
-    }
-    $('#status').textContent = all ? 'Super! Alle Prüfungen bestanden.' : 'Noch nicht ganz: Schau dir die Punkte mit ✗ an.';
-    if (all) { set('done:' + key(cur[0], cur[1]), true); renderNav(); renderFolien(); }
   }
 
-  function renderTest(st) {
-    var f = $('#testForm'); f.textContent = ''; $('#testErg').textContent = '';
-    st.fragen.forEach(function (q, i) {
-      var fs = document.createElement('fieldset'), lg = document.createElement('legend');
-      lg.textContent = (i + 1) + '. ' + q.f; fs.appendChild(lg);
-      q.o.forEach(function (o, j) {
-        var lab = document.createElement('label'), r = document.createElement('input');
-        r.type = 'radio'; r.name = 'q' + i; r.value = j; r.style.width = 'auto';
-        lab.style.display = 'block'; lab.appendChild(r); lab.appendChild(document.createTextNode(' ' + o)); fs.appendChild(lab);
-      });
-      f.appendChild(fs);
+  // Render Step Buttons (Bottom Bar)
+  function renderFolienKnöpfe() {
+    var container = $('#folienKnöpfe');
+    container.textContent = '';
+    var st = step();
+    if (!st) return;
+
+    var curG = gOf(st);
+    var idxs = groupStepIndices(curMod, curG);
+
+    idxs.forEach(function (sIdx, num) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      var done = isDone(curMod, sIdx);
+      if (done) {
+        btn.classList.add('done');
+        btn.innerHTML = (num + 1) + '<span class="chk-icon" aria-hidden="true">✓</span>';
+        btn.title = 'Folie ' + (num + 1) + ' (Erfolgreich geprüft ✓)';
+      } else {
+        btn.textContent = num + 1;
+        btn.title = 'Folie ' + (num + 1);
+      }
+      if (sIdx === curStep) btn.classList.add('active');
+      btn.onclick = function () { switchToModule(curMod, sIdx); };
+      container.appendChild(btn);
     });
-  }
-  function auswerten() {
-    var st = step(), f = $('#testForm'), ok = 0, box = $('#testErg'), ul = document.createElement('ul'), p = document.createElement('p');
-    box.textContent = ''; ul.className = 'checks';
-    st.fragen.forEach(function (q, i) {
-      var s = f.querySelector('input[name=q' + i + ']:checked'), good = !!s && +s.value === q.r, li = document.createElement('li');
-      if (good) ok++;
-      li.className = good ? 'ok' : 'fail';
-      li.textContent = (good ? '✓ ' : '✗ ') + (i + 1) + '. ' + (good ? 'richtig' : (s ? 'falsch. ' : 'nicht beantwortet. ') + q.e);
-      ul.appendChild(li);
-    });
-    var pass = ok >= Math.ceil(st.fragen.length * 0.75);
-    p.textContent = ok + ' von ' + st.fragen.length + ' richtig. ' + (pass ? 'Bestanden!' : 'Noch nicht bestanden: Lies die Hinweise und versuche es noch einmal.');
-    box.appendChild(p); box.appendChild(ul);
-    if (pass) { set('done:' + key(cur[0], cur[1]), true); renderNav(); renderFolien(); }
+
+    // Next / Prev button states
+    $('#prevStep').disabled = curStep <= 0;
+    $('#nextStep').disabled = curStep >= M[curMod].schritte.length - 1;
   }
 
-  function renderRefl(st) {
-    var box = $('#reflItems'), k = key(cur[0], cur[1]); box.textContent = '';
-    st.items.forEach(function (t, i) {
-      var f = document.createElement('fieldset'), l = document.createElement('legend');
-      l.textContent = 'Ich kann ' + t; f.appendChild(l);
-      ['sicher', 'unsicher', 'noch nicht'].forEach(function (o) {
-        var lab = document.createElement('label'), r = document.createElement('input');
-        r.type = 'radio'; r.name = 'r' + i; r.value = o; r.style.width = 'auto';
-        r.checked = get('refl:' + k + ':' + i, '') === o;
-        r.onchange = function () { set('refl:' + k + ':' + i, o); };
-        lab.appendChild(r); lab.appendChild(document.createTextNode(' ' + o)); f.appendChild(lab);
-      });
-      box.appendChild(f);
-    });
-    ['A', 'B'].forEach(function (x) {
-      var t = $('#refl' + x); t.value = get('refl' + x + ':' + k, '');
-      t.oninput = function () { set('refl' + x + ':' + k, t.value); };
-    });
-  }
+  $('#prevStep').onclick = function () { if (curStep > 0) switchToModule(curMod, curStep - 1); };
+  $('#nextStep').onclick = function () { if (curStep < M[curMod].schritte.length - 1) switchToModule(curMod, curStep + 1); };
 
-  function fname() {
-    var nm = ($('#nachname').value || '').replace(/[^A-Za-zÄÖÜäöüß-]/g, '') || 'Nachname', g = gOf(step());
-    return 'HC' + (cur[0] + 1) + '_' + nm + '_' + g + '_F' + (groupIdx(cur[0], g).indexOf(cur[1]) + 1) + '.html';
-  }
-  function showName() { $('#dname').textContent = 'Dateiname beim Speichern: ' + fname(); }
+  // File Tab Switching
+  $('#fileTabs').onclick = function (e) {
+    var btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    setCode(curMod, curStep, $('#editor').value, currentFile);
+    currentFile = btn.getAttribute('data-file');
+    $('#fileTabs').querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    $('#editor').value = getCode(curMod, curStep, currentFile);
+    updateHl();
+  };
 
-  var ta = $('#editor');
-  ta.addEventListener('input', function () {
-    set('code:' + key(cur[0], cur[1]), ta.value); paint();
-    clearTimeout(timer); timer = setTimeout(preview, 300);
+  // Editor Input Listener
+  $('#editor').onscroll = function () { $('#hl').scrollTop = $('#editor').scrollTop; $('#hl').scrollLeft = $('#editor').scrollLeft; };
+  $('#editor').oninput = function () {
+    setCode(curMod, curStep, $('#editor').value, currentFile);
+    updateHl();
+    updatePreview();
+  };
+
+  // Console listener
+  window.addEventListener('message', function (e) {
+    if (!e.data || !e.data.type) return;
+    var panel = $('#consolePanel');
+    var logBox = $('#consoleLog');
+    panel.hidden = false;
+    var line = document.createElement('div');
+    line.style.color = e.data.type === 'error' ? '#f87171' : '#38bdf8';
+    line.textContent = '> ' + e.data.msg;
+    logBox.appendChild(line);
   });
-  ta.addEventListener('scroll', function () { $('#hl').scrollTop = ta.scrollTop; $('#hl').scrollLeft = ta.scrollLeft; });
-  $('#bildInput').onchange = function () {
-    var f = this.files[0], inp = this; if (!f) return;
-    var nm = f.name.replace(/[^A-Za-z0-9._-]/g, '_'), rd = new FileReader(), info = $('#bildInfo');
-    info.textContent = '';
-    function save(url) {
-      IMG[nm] = url; var ks = Object.keys(IMG); while (ks.length > 3) delete IMG[ks.shift()];
-      set('imgs', IMG); renderBilder(); preview(); inp.value = '';
-      info.textContent = 'Geladen. Schreibe in src genau: ' + nm;
+
+  $('#clearConsole').onclick = function () {
+    $('#consoleLog').textContent = '';
+  };
+
+  // Check Code Solution
+  $('#pruefen').onclick = function () {
+    var st = step();
+    if (!st || !st.checks) return;
+
+    var code = $('#editor').value;
+    var d = new DOMParser().parseFromString(code, 'text/html');
+    var ctx = { bilder: Object.keys(IMG) };
+
+    var failed = [];
+    st.checks.forEach(function (chk) {
+      try {
+        var res = chk.test(d, code, ctx);
+        if (!res) failed.push(chk.text);
+      } catch (err) {
+        failed.push(chk.text + ' (Fehler: ' + err.message + ')');
+      }
+    });
+
+    if (failed.length === 0) {
+      set('done:' + key(curMod, curStep), true);
+      alert('✓ Hervorragend! Alle Prüfungen für diese Folie wurden bestanden.');
+      renderSubNav();
+      renderFolienKnöpfe();
+    } else {
+      alert('❌ Noch nicht ganz geschafft:\n• ' + failed.join('\n• '));
     }
-    rd.onload = function () {
-      if (/svg/.test(f.type)) return save(rd.result);
-      var im = new Image();
-      im.onload = function () {
-        var w = Math.min(600, im.width), h = Math.round(im.height * w / im.width), cv = document.createElement('canvas'), cx;
-        cv.width = w; cv.height = h; cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(im, 0, 0, w, h);
-        save(cv.toDataURL('image/jpeg', 0.8));
-      };
-      im.onerror = function () { info.textContent = 'Diese Datei konnte nicht als Bild gelesen werden.'; };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(f);
   };
-  $('#bildLoeschen').onclick = function () { IMG = {}; set('imgs', {}); renderBilder(); preview(); $('#bildInfo').textContent = 'Deine geladenen Bilder wurden gelöscht.'; };
-  $('#pruefen').onclick = pruefen;
-  $('#auswerten').onclick = auswerten;
-  $('#zeigen').onclick = function () { $('#loesungCode').textContent = step().loesung; $('#loesung').open = true; };
+
+  // Show Pattern Solution
+  $('#zeigen').onclick = function () {
+    var st = step();
+    if (!st || !st.loesung) return;
+    if (confirm('Möchtest du die Musterlösung in deinen Editor einsetzen? Dein aktueller Code wird überschrieben.')) {
+      $('#editor').value = st.loesung;
+      setCode(curMod, curStep, st.loesung, currentFile);
+      updateHl();
+      updatePreview();
+    }
+  };
+
+  // Reset Step Code
   $('#reset').onclick = function () {
-    if (!window.confirm('Deinen Code für diese Folie zurücksetzen?')) return;
-    set('code:' + key(cur[0], cur[1]), startCode(cur[0], cur[1])); show();
+    if (confirm('Möchtest du den Code dieser Folie auf den Startzustand zurücksetzen?')) {
+      var startCode = resolveStartCode(curMod, curStep);
+      $('#editor').value = startCode;
+      setCode(curMod, curStep, startCode, currentFile);
+      updateHl();
+      updatePreview();
+    }
   };
-  $('#download').onclick = function () {
+
+  // Render Theory Test
+  function renderTest(st) {
+    var container = $('#testFragen');
+    container.textContent = '';
+    var resultDiv = $('#testErgebnis');
+    resultDiv.hidden = true;
+
+    var fragen = st.fragen || [];
+    var savedTest = get('test:' + curMod, null);
+
+    fragen.forEach(function (q, qIdx) {
+      var box = document.createElement('div');
+      box.className = 'frage-box';
+      box.innerHTML = '<p>' + (qIdx + 1) + '. ' + q.f + '</p>';
+
+      q.o.forEach(function (optText, oIdx) {
+        var lbl = document.createElement('label');
+        lbl.className = 'option-label';
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'q_' + qIdx;
+        radio.value = oIdx;
+
+        if (savedTest && savedTest.answers && savedTest.answers[qIdx] === oIdx) {
+          radio.checked = true;
+        }
+
+        lbl.appendChild(radio);
+        lbl.appendChild(document.createTextNode(' ' + optText));
+        box.appendChild(lbl);
+      });
+
+      container.appendChild(box);
+    });
+
+    if (savedTest) {
+      resultDiv.hidden = false;
+      resultDiv.style.background = savedTest.score >= 75 ? '#d1e7dd' : '#f8d7da';
+      resultDiv.style.color = savedTest.score >= 75 ? '#0f5132' : '#842029';
+      resultDiv.innerHTML = '<strong>Letztes Ergebnis:</strong> ' + savedTest.score + ' % (' + (savedTest.score >= 75 ? 'Bestanden ✓' : 'Nicht bestanden') + ') vom ' + savedTest.date;
+    }
+  }
+
+  // Submit Theory Test
+  $('#testAbgeben').onclick = function () {
+    var st = step();
+    if (!st || !st.fragen) return;
+
+    var fragen = st.fragen;
+    var correctCount = 0;
+    var answers = [];
+
+    fragen.forEach(function (q, qIdx) {
+      var selected = document.querySelector('input[name="q_' + qIdx + '"]:checked');
+      var val = selected ? parseInt(selected.value, 10) : -1;
+      answers.push(val);
+      if (val === q.r) correctCount++;
+    });
+
+    var score = Math.round((correctCount / fragen.length) * 100);
+    var dateStr = new Date().toLocaleString('de-DE');
+    var resultObj = { score: score, correct: correctCount, total: fragen.length, answers: answers, date: dateStr };
+    
+    set('test:' + curMod, resultObj);
+
+    var resultDiv = $('#testErgebnis');
+    resultDiv.hidden = false;
+    resultDiv.style.background = score >= 75 ? '#d1e7dd' : '#f8d7da';
+    resultDiv.style.color = score >= 75 ? '#0f5132' : '#842029';
+    resultDiv.innerHTML = '<strong>Ergebnis:</strong> ' + correctCount + ' von ' + fragen.length + ' Fragen richtig (' + score + ' %). ' + (score >= 75 ? 'Herzlichen Glückwunsch, du hast den Theorietest bestanden! ✓' : 'Bitte wiederhole den Stoff und versuche es erneut.');
+
+    renderSubNav();
+  };
+
+  // Render Reflexion
+  function renderReflexion(st) {
+    var container = $('#reflexionForm');
+    container.textContent = '';
+    var items = st.items || [];
+
+    var table = document.createElement('table');
+    table.className = 'refl-table';
+    table.innerHTML = '<thead><tr><th>Ich kann…</th><th>sicher</th><th>unsicher</th><th>noch nicht</th></tr></thead>';
+    var tbody = document.createElement('tbody');
+
+    items.forEach(function (itemText, idx) {
+      var tr = document.createElement('tr');
+      var tdText = document.createElement('td');
+      tdText.textContent = itemText;
+      tr.appendChild(tdText);
+
+      var savedVal = get('refl:' + curMod + '-' + idx, '');
+
+      ['sicher', 'unsicher', 'noch nicht'].forEach(function (val) {
+        var tdRadio = document.createElement('td');
+        var radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'refl_' + idx;
+        radio.value = val;
+        if (savedVal === val) radio.checked = true;
+
+        radio.onchange = function () {
+          set('refl:' + curMod + '-' + idx, val);
+          renderSubNav();
+        };
+
+        tdRadio.appendChild(radio);
+        tr.appendChild(tdRadio);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+
+  // File Downloads (Code, Theory Test, Reflexion)
+  function downloadFile(filename, content, type) {
+    var blob = new Blob([content], { type: type || 'text/html;charset=utf-8' });
     var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/html' }));
-    a.download = fname();
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function getNachname() {
+    var name = ($('#nachname').value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    return name || 'Muster';
+  }
+
+  // Handle Download Button in Control Bar / Test / Reflexion
+  $('#download').onclick = function () {
+    var st = step();
+    if (!st) return;
+
+    if (st.test) {
+      saveTheoryTestReport();
+    } else if (st.reflexion) {
+      saveReflexionReport();
+    } else {
+      // Code Step Download
+      var ext = currentFile === 'css' ? 'css' : currentFile === 'js' ? 'js' : 'html';
+      var gCode = gOf(st);
+      var folienNum = curStep + 1;
+      var filename = 'HC' + (curMod + 1) + '_' + getNachname() + '_' + gCode + '_F' + folienNum + '.' + ext;
+      var content = $('#editor').value;
+      downloadFile(filename, content, ext === 'html' ? 'text/html' : 'text/plain');
+    }
   };
+
+  $('#testSave').onclick = saveTheoryTestReport;
+  $('#reflSave').onclick = saveReflexionReport;
+
+  function saveTheoryTestReport() {
+    var savedTest = get('test:' + curMod, null);
+    var st = step();
+    var fragen = st.fragen || [];
+    var nachname = getNachname();
+    var filename = 'HC' + (curMod + 1) + '_' + nachname + '_Modultest_Theorie.html';
+
+    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Modultest Theorie - ' + M[curMod].titel + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}h1{color:#1e293b;}.card{background:#f8fafc;border:1px solid #cbd5e1;padding:1rem;margin-bottom:1rem;border-radius:6px;}</style></head><body>';
+    html += '<h1>Modultest Theorie: ' + M[curMod].titel + '</h1>';
+    html += '<p><strong>Schüler/in:</strong> ' + nachname + '</p>';
+    if (savedTest) {
+      html += '<p><strong>Ergebnis:</strong> ' + savedTest.score + ' % (' + (savedTest.score >= 75 ? 'Bestanden' : 'Nicht bestanden') + ') am ' + savedTest.date + '</p>';
+    } else {
+      html += '<p><em>Noch kein Testergebnis gespeichert.</em></p>';
+    }
+
+    html += '<h2>Fragen & Antworten</h2>';
+    fragen.forEach(function (q, idx) {
+      var userAns = savedTest && savedTest.answers ? savedTest.answers[idx] : -1;
+      html += '<div class="card">';
+      html += '<p><strong>' + (idx + 1) + '. ' + q.f + '</strong></p>';
+      q.o.forEach(function (opt, oIdx) {
+        var mark = oIdx === q.r ? ' (Richtig)' : (oIdx === userAns ? ' (Deine Antwort)' : '');
+        html += '<p>' + (oIdx === userAns ? '► ' : '  ') + opt + mark + '</p>';
+      });
+      html += '</div>';
+    });
+
+    html += '</body></html>';
+    downloadFile(filename, html);
+  }
+
+  function saveReflexionReport() {
+    var st = step();
+    var items = st.items || [];
+    var nachname = getNachname();
+    var filename = 'HC' + (curMod + 1) + '_' + nachname + '_Reflexion.html';
+
+    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Selbstreflexion - ' + M[curMod].titel + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:0.6rem;text-align:left;}th{background:#f1f5f9;}</style></head><body>';
+    html += '<h1>Selbstreflexion: ' + M[curMod].titel + '</h1>';
+    html += '<p><strong>Schüler/in:</strong> ' + nachname + '</p>';
+
+    html += '<table><thead><tr><th>Ich kann…</th><th>Einschätzung</th></tr></thead><tbody>';
+    items.forEach(function (itemText, idx) {
+      var ans = get('refl:' + curMod + '-' + idx, 'nicht angegeben');
+      html += '<tr><td>' + itemText + '</td><td><strong>' + ans + '</strong></td></tr>';
+    });
+    html += '</tbody></table></body></html>';
+
+    downloadFile(filename, html);
+  }
+
+  // Surname storage
   $('#nachname').value = get('nachname', '');
-  $('#nachname').oninput = function () { set('nachname', this.value); showName(); };
-  show();
+  $('#nachname').oninput = function () {
+    set('nachname', $('#nachname').value);
+  };
+
+  // Image Upload Handler
+  $('#bildInput').onchange = function () {
+    var f = $('#bildInput').files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      IMG[f.name] = r.result;
+      set('imgs', IMG);
+      $('#bildInfo').textContent = 'Bild "' + f.name + '" geladen.';
+      renderBildListe();
+      updatePreview();
+    };
+    r.readAsDataURL(f);
+  };
+
+  $('#bildLoeschen').onclick = function () {
+    if (confirm('Möchtest du alle hochgeladenen Bilder aus diesem Browser löschen?')) {
+      IMG = {};
+      set('imgs', {});
+      renderBildListe();
+      updatePreview();
+    }
+  };
+
+  function renderBildListe() {
+    var l = $('#bildListe');
+    if (!l) return;
+    var keys = Object.keys(IMG);
+    l.textContent = keys.length ? keys.join(', ') : 'keine';
+  }
+
+  // Initialization
+  renderBildListe();
+
+  if (viewMode === 'dash') {
+    switchToDashboard();
+  } else {
+    switchToModule(curMod, curStep);
+  }
+
 })();
+
+
