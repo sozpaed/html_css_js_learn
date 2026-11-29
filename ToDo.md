@@ -15,3 +15,8 @@
 Alle Punkte aus den bisherigen Entwicklungsphasen sowie die Ergänzung aller Theorie-Modultests, Praxis-Modultests und Reflexionen mit Speicherfunktionen wurden vollständig umgesetzt.
 
 
+
+
+## Version 18 Update
+- [x] Darstellungsfehler in Modul 1 Aufgabe 1 (Syntax & Code-Muster) behoben: Inline-Code-Begriffe werden nicht mehr mit Code-Muster-Blöcken vermischt.
+- [x] Code-Snippet-Extraktion für Wissensspeicher präzisiert.

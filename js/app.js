@@ -441,10 +441,23 @@
     var title = st.titel || '';
     var info = st.info || '';
 
-    var codeMatches = info.match(/<code>([\s\S]*?)<\/code>|<pre><code>([\s\S]*?)<\/code><\/pre>/gi) || [];
-    var codeSnippets = codeMatches.map(function(c) {
-      return c.replace(/<\/?pre>/gi, '').replace(/<\/?code>/gi, '');
-    });
+    // Extract code snippets cleanly without mixing single-word inline tags
+    var codeSnippets = [];
+    var preMatches = info.match(/<pre(?:[^>]*)><code(?:[^>]*)>([\s\S]*?)<\/code><\/pre>/gi) || [];
+    if (preMatches.length > 0) {
+      preMatches.forEach(function(m) {
+        var clean = m.replace(/<\/?pre[^>]*>/gi, '').replace(/<\/?code[^>]*>/gi, '').trim();
+        if (clean) codeSnippets.push(clean);
+      });
+    } else {
+      var inlineMatches = info.match(/<code>([\s\S]*?)<\/code>/gi) || [];
+      inlineMatches.forEach(function(m) {
+        var clean = m.replace(/<\/?code[^>]*>/gi, '').trim();
+        if (clean.length > 12 || clean.indexOf(' ') !== -1 || clean.indexOf(';') !== -1 || clean.indexOf('=') !== -1 || clean.indexOf('{') !== -1 || clean.indexOf('(') !== -1) {
+          codeSnippets.push(clean);
+        }
+      });
+    }
 
     var html = '<div class="hilfe-detail-card">';
     html += '<h4>📖 Wissensspeicher: ' + title + '</h4>';
@@ -455,9 +468,18 @@
     html += '</div>';
 
     if (codeSnippets.length > 0) {
+      var rawSnippets = codeSnippets.map(function(s) {
+        var txt = document.createElement('textarea');
+        txt.innerHTML = s;
+        return txt.value;
+      });
+      var langType = 'html';
+      if (mIdx === 3) langType = 'css';
+      if (mIdx >= 4) langType = 'js';
+      
       html += '<div class="hilfe-section">';
       html += '<h5>💻 Syntax & Code-Muster</h5>';
-      html += '<pre class="hilfe-code-box"><code>' + codeSnippets.join('\n') + '</code></pre>';
+      html += '<pre class="hilfe-code-box"><code>' + hl(rawSnippets.join('\n\n'), langType) + '</code></pre>';
       html += '</div>';
     }
 
@@ -481,12 +503,13 @@
     html += '</div>';
 
     html += '<div style="margin-top:1rem;">';
-    html += '<button type="button" class="btn-all-hilfe-inline" onclick="window.openWissensspeicher(' + mIdx + ')">📚 Gesamten Modul-Spickzettel (alle ' + (mod ? mod.schritte.length : 0) + ' Schritte) anzeigen</button>';
+    html += '<button type="button" class="btn-all-hilfe-inline" onclick="window.openWissensspeicher(' + mIdx + ')">📚 Gesamten Modul-Spickzettel (Neuer Tab)</button>';
     html += '</div>';
 
     html += '</div>';
     return html;
   }
+
 
   window.openWissensspeicher = function(mIdx) {
     var targetMod = (mIdx !== undefined) ? (mIdx + 1) : (curMod + 1);
