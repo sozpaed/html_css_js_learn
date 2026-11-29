@@ -7,9 +7,9 @@
   <link rel="stylesheet" href="css/style.css">
   <style>
     body { background: #f8fafc; color: #0f172a; padding-bottom: 3rem; }
-    .ws-header { background: #0f172a; color: #ffffff; padding: 2rem 1.5rem 1.5rem; text-align: center; border-bottom: 4px solid #0284c7; }
-    .ws-header h1 { font-size: 2rem; margin-bottom: 0.5rem; font-weight: 800; color: #ffffff; }
-    .ws-header p { color: #94a3b8; font-size: 1.05rem; max-width: 800px; margin: 0 auto; }
+    .ws-header { background: #0f172a; color: #ffffff; padding: 2.25rem 1.5rem 1.75rem; text-align: center; border-bottom: 4px solid #0284c7; }
+    .ws-header h1 { font-size: 2.2rem; margin-bottom: 0.5rem; font-weight: 800; color: #ffffff; }
+    .ws-header p { color: #94a3b8; font-size: 1.1rem; max-width: 850px; margin: 0 auto; line-height: 1.5; }
     
     .ws-container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
     
@@ -23,9 +23,11 @@
     .ws-tab-btn:hover { background: #e2e8f0; }
     .ws-tab-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; box-shadow: 0 2px 4px rgba(2,132,199,0.3); }
     
-    /* Concept Overview Card */
+    /* System Architecture / Concept Card */
     .ws-concept-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #ffffff; border-radius: 12px; padding: 1.75rem; margin-bottom: 2.5rem; box-shadow: 0 10px 25px -5px rgba(15,23,42,0.25); border: 1px solid #334155; }
     .ws-concept-card h2 { font-size: 1.5rem; color: #38bdf8; margin-bottom: 1rem; border-bottom: 2px solid #334155; padding-bottom: 0.5rem; }
+    .ws-concept-intro { font-size: 1rem; color: #e2e8f0; line-height: 1.6; margin-bottom: 1.25rem; }
+    
     .ws-tri-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin-top: 1.25rem; }
     @media (max-width: 850px) { .ws-tri-grid { grid-template-columns: 1fr; } }
     .ws-tri-box { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.1); }
@@ -35,107 +37,101 @@
     .ws-tri-box h3 { font-size: 1.15rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
     .ws-tri-box p { font-size: 0.92rem; color: #cbd5e1; line-height: 1.5; }
     
+    .ws-bridge-box { background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8; padding: 1rem 1.25rem; border-radius: 6px; margin-top: 1.25rem; font-size: 0.95rem; color: #f0f9ff; line-height: 1.5; }
+    
     /* Module Sections */
-    .ws-mod-block { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 2rem; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+    .ws-mod-block { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 2.25rem; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
     .ws-mod-header { padding: 1.25rem 1.5rem; color: #ffffff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
     .ws-mod-header.ch-html { background: #e34f26; }
     .ws-mod-header.ch-css { background: #0284c7; }
     .ws-mod-header.ch-js { background: #eab308; color: #0f172a; }
     .ws-mod-header.ch-expert { background: #9333ea; }
-    .ws-mod-header h2 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+    .ws-mod-header h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
     .ws-mod-badge { background: rgba(255,255,255,0.25); padding: 0.25rem 0.75rem; border-radius: 20px; font-weight: 700; font-size: 0.85rem; }
+    
+    /* Bridging Explanation Card inside Module */
+    .ws-mod-overview { background: #f1f5f9; border-bottom: 1px solid #e2e8f0; padding: 1.25rem 1.5rem; }
+    .ws-mod-overview h3 { font-size: 1.05rem; color: #1e293b; margin-bottom: 0.4rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    .ws-mod-overview p { font-size: 0.95rem; color: #475569; line-height: 1.5; margin: 0; }
     
     .ws-mod-body { padding: 1.5rem; }
     .ws-step-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.25rem; }
     .ws-step-card h3 { font-size: 1.1rem; color: #0f172a; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; }
-    .ws-badge-lvl { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; }
+    .ws-badge-lvl { font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 700; text-transform: uppercase; }
     .ws-badge-lvl.M { background: #e0f2fe; color: #0369a1; }
     .ws-badge-lvl.R { background: #fef3c7; color: #b45309; }
     .ws-badge-lvl.E { background: #fce7f3; color: #be185d; }
     
-    .ws-info-box { font-size: 0.95rem; line-height: 1.6; color: #334155; margin-bottom: 0.75rem; }
-    .ws-code-block { background: #0f172a; color: #f8fafc; padding: 1rem; border-radius: 6px; font-family: Consolas, Monaco, "Courier New", monospace; font-size: 0.9rem; overflow-x: auto; margin: 0.75rem 0; line-height: 1.4; }
-    .ws-warning-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.9rem; color: #991b1b; margin-top: 0.75rem; }
-    .ws-task-preview { background: #fffbeb; border: 1px solid #fde68a; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.9rem; color: #78350f; margin-top: 0.75rem; }
+    .ws-info-box { font-size: 0.95rem; line-height: 1.6; color: #334155; }
+    .ws-info-box code { background: #f1f5f9; color: #0284c7; padding: 0.15rem 0.4rem; border-radius: 4px; font-family: Consolas, monospace; font-weight: 600; font-size: 0.9em; }
+    .ws-info-box pre { background: #1e293b; color: #f8fafc; padding: 0.85rem 1rem; border-radius: 6px; overflow-x: auto; margin: 0.75rem 0; }
+    .ws-info-box pre code { background: transparent; color: inherit; padding: 0; }
     
-    .ws-back-top { position: fixed; bottom: 2rem; right: 2rem; background: #0f172a; color: #ffffff; border: none; padding: 0.75rem 1.25rem; border-radius: 30px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: all 0.2s; }
-    .ws-back-top:hover { background: #0284c7; transform: translateY(-2px); }
+    footer { text-align: center; padding: 2rem 1rem; color: #64748b; font-size: 0.9rem; border-top: 1px solid #e2e8f0; margin-top: 3rem; }
   </style>
 </head>
 <body>
 
   <header class="ws-header">
-    <h1>📖 Gesamter Wissensspeicher & Nachschlagewerk</h1>
-    <p>Das Nachschlagewerk für dein Webprojekt: Alle Erklärungen, Fachbegriffe, Code-Muster und die Zusammenhänge von HTML, CSS und JavaScript auf einen Blick.</p>
+    <h1>📚 Gesamter Wissensspeicher & Nachschlagewerk</h1>
+    <p>Das vollständige Handbuch aller Fachbegriffe, HTML-Tags, CSS-Eigenschaften und JavaScript-Funktionen der Module 1 bis 9 inklusive Erklärungen zum Gesamtsystem.</p>
   </header>
 
-  <div class="ws-container">
+  <main class="ws-container">
+    
+    <!-- Concept Overview: The Web Architecture Trio -->
+    <section class="ws-concept-card" id="concept-section">
+      <h2>🌐 Das Gesamtsystem: Das Zusammenspiel von HTML, CSS & JavaScript</h2>
+      <p class="ws-concept-intro">Eine moderne Webseite entsteht durch das nahtlose Zusammenspiel dreier unterschiedlicher Sprachen. Jede Sprache erfüllt eine spezifische Rolle im Gesamtsystem:</p>
+      
+      <div class="ws-tri-grid">
+        <div class="ws-tri-box html-box">
+          <h3>🟧 1. HTML (Struktur & Inhalt)</h3>
+          <p>Definiert die Bedeutung und Hierarchie der Inhalte (Überschriften, Absätze, Tabellen, Formulare). HTML gibt Elementen zudem Eindeutigkeit über Klassen (<code>class="..."</code>) und IDs (<code>id="..."</code>).</p>
+        </div>
+        <div class="ws-tri-box css-box">
+          <h3>🟦 2. CSS (Design & Layout)</h3>
+          <p>Greift über Selektoren (z. B. <code>h1</code>, <code>.klasse</code>, <code>#id</code>) auf die HTML-Elemente zu und bestimmt Farben, Schriftarten, Innenabstände (<code>padding</code>) und Außenabstände (<code>margin</code>).</p>
+        </div>
+        <div class="ws-tri-box js-box">
+          <h3>🟨 3. JavaScript (Interaktivität)</h3>
+          <p>Wählt HTML-Elemente mit <code>querySelector</code> aus, reagiert auf Ereignisse (<code>click</code>, <code>submit</code>) und verändere Inhalte (<code>textContent</code>) oder CSS-Klassen (<code>classList.toggle</code>) dynamisch zur Laufzeit.</p>
+        </div>
+      </div>
+      
+      <div class="ws-bridge-box">
+        <strong>🔗 Wie die Schnittstelle funktioniert:</strong> HTML erzeugt das Element im Speicher (DOM). CSS gestaltet es optisch. JavaScript spricht genau dieses HTML-Element über seine ID oder Klasse an und schaltet z. B. im CSS definierte Styles an oder aus.
+      </div>
+    </section>
 
-    <!-- Controls: Search & Chapter Filter -->
+    <!-- Search and Chapter Filter -->
     <div class="ws-controls">
-      <input type="text" id="wsSearchInput" class="ws-search-input" placeholder="🔍 Nach Fachbegriff, Tag oder Eigenschaft suchen (z.B. p, color, let, addEventListener, margin)..." autocomplete="off">
+      <input type="text" id="wsSearchInput" class="ws-search-input" placeholder="🔍 Nach Fachbegriff, Tag oder Eigenschaft suchen (z. B. p, color, let, addEventListener, margin)...">
       <div class="ws-filter-tabs" id="wsFilterTabs">
-        <button type="button" class="ws-tab-btn active" data-mod="all">Alle Module</button>
-        <button type="button" class="ws-tab-btn" data-mod="concept">🌐 Zusammenspiel (System)</button>
+        <button type="button" class="ws-tab-btn active" data-mod="all">Alle 9 Module</button>
+        <button type="button" class="ws-tab-btn" data-mod="concept">🌐 Gesamtsystem</button>
         <button type="button" class="ws-tab-btn" data-mod="0">Modul 1 (HTML-Basis)</button>
-        <button type="button" class="ws-tab-btn" data-mod="1">Modul 2 (Listen/Tabellen)</button>
-        <button type="button" class="ws-tab-btn" data-mod="2">Modul 3 (Verweise)</button>
-        <button type="button" class="ws-tab-btn" data-mod="3">Modul 4 (CSS-Design)</button>
-        <button type="button" class="ws-tab-btn" data-mod="4">Modul 5 (JS-Basics)</button>
-        <button type="button" class="ws-tab-btn" data-mod="5">Modul 6 (Events)</button>
-        <button type="button" class="ws-tab-btn" data-mod="6">Modul 7 (Rechner)</button>
-        <button type="button" class="ws-tab-btn" data-mod="7">Modul 8 (Formulare)</button>
+        <button type="button" class="ws-tab-btn" data-mod="1">Modul 2 (Listen/Bilder)</button>
+        <button type="button" class="ws-tab-btn" data-mod="2">Modul 3 (Links/Pfade)</button>
+        <button type="button" class="ws-tab-btn" data-mod="3">Modul 4 (CSS)</button>
+        <button type="button" class="ws-tab-btn" data-mod="4">Modul 5 (JS-Start)</button>
+        <button type="button" class="ws-tab-btn" data-mod="5">Modul 6 (Events/DOM)</button>
+        <button type="button" class="ws-tab-btn" data-mod="6">Modul 7 (Mathe/Styles)</button>
+        <button type="button" class="ws-tab-btn" data-mod="7">Modul 8 (Formulare/Quiz)</button>
         <button type="button" class="ws-tab-btn" data-mod="8">Modul 9 (Wahlprojekte)</button>
       </div>
     </div>
 
-    <!-- Concept Card: The Intersection of HTML, CSS, JS -->
-    <div class="ws-concept-card" id="wsConceptSection">
-      <h2>🌐 Das Zusammenspiel von HTML, CSS und JavaScript im Webprojekt</h2>
-      <p>Eine moderne Webseite verbindet drei verschiedene Sprachen zu einem Gesamtsystem. Jede Sprache erfüllt dabei eine genau definierte Rolle:</p>
-      
-      <div class="ws-tri-grid">
-        <div class="ws-tri-box html-box">
-          <h3><span style="color:#e34f26;">HTML</span> – Struktur & Inhalt</h3>
-          <p><strong>Die Knochen der Webseite:</strong> HTML definiert, <em>welche Inhalte</em> auf der Seite stehen (Überschriften, Absätze, Bilder, Tabellen, Buttons). Baut das Gerüst auf.</p>
-          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#fed7aa;">
-            &lt;h1 id="titel"&gt;Max Muster&lt;/h1&gt;<br>
-            &lt;button id="btn"&gt;Farbe ändern&lt;/button&gt;
-          </div>
-        </div>
-        
-        <div class="ws-tri-box css-box">
-          <h3><span style="color:#38bdf8;">CSS</span> – Gestaltung & Layout</h3>
-          <p><strong>Die Kleidung der Webseite:</strong> CSS bestimmt das <em>Aussehen</em> (Farben, Schriftgrößen, Abstände, Dunkelmodus). Spricht HTML-Elemente über Selektoren an.</p>
-          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#bae6fd;">
-            #titel { color: #0284c7; font-size: 24px; }<br>
-            .dark-mode { background: #1e293b; }
-          </div>
-        </div>
-
-        <div class="ws-tri-box js-box">
-          <h3><span style="color:#fde047;">JavaScript</span> – Verhalten & Dynamik</h3>
-          <p><strong>Das Gehirn der Webseite:</strong> JS bringt <em>Interaktivität</em>. Es reagiert auf Klicks, führt Berechnungen durch und verändert HTML-Inhalte oder CSS-Klassen live.</p>
-          <div style="background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:4px; font-family:monospace; margin-top:0.5rem; font-size:0.85rem; color:#fef08a;">
-            let btn = document.querySelector("#btn");<br>
-            btn.addEventListener("click", umschalten);
-          </div>
-        </div>
-      </div>
-      
-      <div style="margin-top: 1.25rem; background: rgba(255,255,255,0.08); padding: 1rem; border-radius: 8px; border-left: 4px solid #38bdf8; font-size: 0.93rem;">
-        <strong>🔗 Die Brücke zwischen den Sprachen:</strong><br>
-        HTML erzeugt Elemente mit Attribute-Schlüsseln wie <code>id="abschnitt1"</code> oder <code>class="wichtig"</code>. CSS verwendet diese Namen als Selektoren (<code>#abschnitt1</code> oder <code>.wichtig</code>), um sie zu gestalten. JavaScript nutzt <code>document.querySelector("#abschnitt1")</code>, um die Elemente im Browser auszuwählen und live anzupassen!
-      </div>
-    </div>
-
-    <!-- Modules Container (Rendered dynamically or static for reliability) -->
+    <!-- Container for Modules -->
     <div id="wsModulesContainer"></div>
 
-  </div>
+  </main>
 
-  <button type="button" class="ws-back-top" onclick="window.scrollTo({top:0, behavior:'smooth'})">↑ Nach oben</button>
+  <footer>
+    <p>Lernplattform HTML, CSS & JavaScript · Realschule Informatik Klasse 9</p>
+  </footer>
 
+  <!-- Include All Module Data Files -->
   <script src="js/modul1.js"></script>
   <script src="js/modul2.js"></script>
   <script src="js/modul3.js"></script>
@@ -147,18 +143,62 @@
   <script src="js/modul9.js"></script>
 
   <script>
-    (function() {
+    (function () {
       'use strict';
       
       var M = window.MODULES || [];
       var container = document.getElementById('wsModulesContainer');
       var searchInput = document.getElementById('wsSearchInput');
       var filterTabs = document.getElementById('wsFilterTabs');
-      var conceptSection = document.getElementById('wsConceptSection');
+      var conceptSection = document.getElementById('concept-section');
       
       var CHAPTER_CLASSES = ['ch-html', 'ch-html', 'ch-html', 'ch-css', 'ch-js', 'ch-js', 'ch-js', 'ch-js', 'ch-expert'];
-      var GROUP_NAMES = { 'M': 'M - Grundlagen', 'R': 'R - Zusammenführung', 'E': 'E - Erweiterungen', 'T1': 'Modultest: Theorie', 'T2': 'Modultest: Praxis', 'X': 'Reflexion' };
-      
+      var GROUP_NAMES = {
+        'M': 'Grundlage',
+        'R': 'Zusammenführung',
+        'E': 'Erweiterung'
+      };
+
+      // Bridging / Connecting Explanations for Each Module (Zusammenhänge)
+      var MODULE_BRIDGES = [
+        {
+          title: '📌 Einordnung & Zusammenhang: Das Fundament des Webs',
+          text: 'Modul 1 legt den Grundstein für jede Webseite. HTML strukturiert Inhalte semantisch in Kopf (&lt;head&gt;) und Körper (&lt;body&gt;). Alle Elemente werden sauber geschachtelt. Dieses Grundgerüst ist die notwendige Voraussetzung für alle nachfolgenden Module.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Strukturierung komplexer Inhalte',
+          text: 'Baut direkt auf Modul 1 auf. Um strukturierte Lebenslauf-Daten darzustellen, reichen Absätze nicht aus. Listen (&lt;ul&gt;, &lt;ol&gt;) ordnen Stichpunkte, Tabellen (&lt;table&gt;) strukturieren Zeilen/Spalten und Bilder (&lt;img&gt;) binden externe Medien über Attribut-Pfade ein.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Das Hypertext-Prinzip',
+          text: 'Macht aus einzelnen HTML-Dateien ein zusammenhängendes Web. Das &lt;a&gt;-Tag verknüpft Seiten über das href-Attribut. Relative Pfade verbinden eigene Dateien (z. B. Downloads oder Unterseiten), absolute URLs verweisen auf externe Webseiten im Internet.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Trennung von Struktur und Gestaltung',
+          text: 'Trennt Inhalt (HTML aus Modul 1–3) von Aussehen und Layout. Das CSS wird in style.css ausgelagert und im HTML-Kopf eingebunden. Selektoren sprechen HTML-Elemente, Klassen (.klasse) oder IDs (#id) gezielt an. Das Box-Modell steuert Innenabstände (padding) und Außenabstände (margin).'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Dynamik und Logik',
+          text: 'Haucht dem statischen HTML/CSS-Dokument Leben ein. Über das &lt;script src="script.js"&gt;-Tag wird JavaScript eingebunden. Variablen (let, const), Datentypen und Rechenoperationen ermöglichen dynamische Datenverarbeitung und Textausgaben auf der Webseite.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Die Schnittstelle zum Benutzer',
+          text: 'Verbindet Benutzereingaben mit Programmlogik. Mit querySelector wählt JavaScript HTML-Elemente aus dem DOM aus. addEventListener lauscht auf Klicks und führt eigene Funktionen aus, die z. B. HTML-Abschnitte über element.hidden ein- oder ausblenden.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Interaktives Design & Mathematik',
+          text: 'Kombiniert JavaScript-Logik mit CSS-Styles und Mathematik. Mit classList.toggle("dark-mode") werden im CSS definierte Designs umgeschaltet. if/else-Entscheidungen und for-Schleifen verarbeiten Zahlenreihen (z. B. Notenschnitte) mit Math.round().'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Eingabeverarbeitung & Spiele-Logik',
+          text: 'Ermöglicht die Interaktion über Formulare und Zufallsgeneratoren. Formular-Submits werden mit event.preventDefault() abgefangen, Benutzereingaben über .value ausgelesen und mit Math.random() Zufallszahlen für interaktive Quizzes erzeugt.'
+        },
+        {
+          title: '📌 Einordnung & Zusammenhang: Synthese aller Kompetenzen',
+          text: 'Anwendung aller gelernten Konzepte aus den Modulen 1 bis 8. Selbstständige Kombination von HTML-Strukturierung, CSS-Layouting und komplexer JS-Programmlogik für eigenständige Webanwendungen (Einmaleins-Trainer, ggT-Rechner, Zahlenraten, etc.).'
+        }
+      ];
+
       function renderAllModules(filterTerm, activeModFilter) {
         container.innerHTML = '';
         filterTerm = (filterTerm || '').toLowerCase().trim();
@@ -178,9 +218,19 @@
           
           var headerHtml = '<div class="ws-mod-header ' + chClass + '">';
           headerHtml += '<h2>Modul ' + (mIdx + 1) + ': ' + mod.titel + '</h2>';
-          headerHtml += '<span class="ws-mod-badge">' + (mod.schritte ? mod.schritte.length : 0) + ' Aufgaben</span>';
+          headerHtml += '<span class="ws-mod-badge">' + (mod.schritte ? mod.schritte.length : 0) + ' Wissens-Bausteine</span>';
           headerHtml += '</div>';
           
+          // Bridging Overview Box
+          var bridgeInfo = MODULE_BRIDGES[mIdx];
+          var overviewHtml = '';
+          if (bridgeInfo) {
+            overviewHtml = '<div class="ws-mod-overview">';
+            overviewHtml += '<h3>' + bridgeInfo.title + '</h3>';
+            overviewHtml += '<p>' + bridgeInfo.text + '</p>';
+            overviewHtml += '</div>';
+          }
+
           var bodyHtml = '<div class="ws-mod-body">';
           var matchCount = 0;
           
@@ -189,9 +239,8 @@
             
             var t = (s.titel || '').toLowerCase();
             var inf = (s.info || '').toLowerCase();
-            var auf = (s.aufgabe || '').toLowerCase();
             
-            if (filterTerm && t.indexOf(filterTerm) === -1 && inf.indexOf(filterTerm) === -1 && auf.indexOf(filterTerm) === -1) {
+            if (filterTerm && t.indexOf(filterTerm) === -1 && inf.indexOf(filterTerm) === -1) {
               return;
             }
             
@@ -199,17 +248,13 @@
             totalMatches++;
             
             bodyHtml += '<div class="ws-step-card" id="step-' + mIdx + '-' + sIdx + '">';
-            bodyHtml += '<h3><span>Schritt ' + (sIdx + 1) + ': ' + s.titel + '</span><span class="ws-badge-lvl ' + (s.level || 'M') + '">' + (GROUP_NAMES[s.level] || s.level || 'Grundlage') + '</span></h3>';
+            bodyHtml += '<h3><span>Wissensbaustein ' + (sIdx + 1) + ': ' + s.titel + '</span><span class="ws-badge-lvl ' + (s.level || 'M') + '">' + (GROUP_NAMES[s.level] || s.level || 'Grundlage') + '</span></h3>';
             bodyHtml += '<div class="ws-info-box">' + (s.info || '') + '</div>';
-            
-            if (s.aufgabe) {
-              bodyHtml += '<div class="ws-task-preview"><strong>Konkrete Aufgabenstellung:</strong> ' + s.aufgabe + '</div>';
-            }
             bodyHtml += '</div>';
           });
           
           bodyHtml += '</div>';
-          modBlock.innerHTML = headerHtml + bodyHtml;
+          modBlock.innerHTML = headerHtml + overviewHtml + bodyHtml;
           
           if (matchCount > 0 || !filterTerm) {
             container.appendChild(modBlock);
