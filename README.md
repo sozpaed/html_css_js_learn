@@ -56,13 +56,29 @@ Auf Basis einer gründlichen Sicherheitsanalyse wurden umfassende Schutzmechanis
 5. **Datenschutz & Lokales Löschen**:
    - Die Plattform verarbeitet keine personenbezogenen Daten serverseitig. Schülerinnen und Schüler können am Schulrechner über den Button **🗑️ Alle meine Daten löschen** sämtliche gespeicherten Daten (`hcjs:*`) rückstandslos entfernen.
    - Dateiname-Umlaute werden bei Exporten automatisch konvertiert (z. B. `Müller` -> `Mueller`).
-7. **Pädagogischer Copy-Paste-Schutz (PIN-gesichert & visuelle Status-Kennzeichnung)**:
+6. **Pädagogischer Copy-Paste-Schutz (PIN-gesichert & visuelle Status-Kennzeichnung)**:
    - Um das unreflektierte Kopieren von fremdgeneriertem Code (z. B. aus KI-Tools) zu unterbinden, blockiert der Editor standardmäßig `paste`- und `drop`-Ereignisse und blendet einen pädagogischen Hinweis ein.
-   - Die Deaktivierung des Schalters in der Seitenleiste erfordert die Eingabe der **Lehrkräfte-PIN** (Standard: `1234` oder `lehrer`), damit Schülerinnen und Schüler die Sperre nicht eigenmächtig aufheben können.
+   - Die Deaktivierung des Schalters in der Seitenleiste erfordert die Eingabe der **Lehrkräfte-PIN** (PIN-Schutz), damit Schülerinnen und Schüler die Sperre nicht eigenmächtig aufheben können.
    - Ist die Sperre freigeschaltet, weist ein leuchtendes Status-Banner (`🔓 Copy-Paste freigeschaltet`) im Editor-Header und in der Seitenleiste die Lehrkraft beim Unterrichtsrundgang sofort darauf hin.
-
-6. **Upload-Schutz**:
+7. **Upload-Schutz**:
    - Bild-Uploads sind auf max. 3 Bilder à max. 2 MB begrenzt. Rasterbilder werden clientseitig per Canvas auf max. 800px skaliert und Dateinamen gereinigt. `localStorage`-Quotagrenzen werden abgefangen.
+
+---
+
+## ⚙️ Zentrale Konfiguration (`config.json`)
+
+Die Datei `config.json` im Hauptverzeichnis ermöglicht Lehrkräften das einfache Anpassen zentraler Einstellungen, ohne Programmcode in `js/app.js` bearbeiten zu müssen:
+
+```json
+{
+  "teacher_pin": "1234",
+  "alt_teacher_pin": "lehrer",
+  "default_paste_protection": true
+}
+```
+
+* **Lehrkräfte-PIN anpassen**:
+  Klicke auf GitHub oder auf deinem Webhoster einfach auf die Datei `config.json`, ändere den Wert von `"teacher_pin"` (z. B. auf `"8492"`) und speichere die Datei. Die neue PIN gilt sofort zentral für alle Aufrufe.
 
 ---
 
@@ -72,21 +88,17 @@ Auf Basis einer gründlichen Sicherheitsanalyse wurden umfassende Schutzmechanis
    - Da sich alle Seiten unter demselben GitHub-Pages-Ursprung (`<user>.github.io`) den `localStorage` teilen, empfiehlt sich die Veröffentlichung in einer eigenen GitHub-Organisation oder unter einer separaten Subdomain.
 2. **Schritte zur Veröffentlichung**:
    - Neues Repository auf GitHub anlegen.
-   - Projektdateien (`index.html`, `wissensspeicher.html`, `pruefen.html`, `css/`, `js/`, `README.md`, `Schueleranleitung.md`) hochladen.
+   - Projektdateien (`index.html`, `wissensspeicher.html`, `pruefen.html`, `config.json`, `LICENSE.md`, `css/`, `js/`, `README.md`, `Schueleranleitung.md`) hochladen.
    - Unter **Settings > Pages** den Branch `main` auswählen und speichern.
 
 ---
 
+## 📄 Lizenz & KI-Transparenz
+
+* **Open-Source-Lizenz**: Dieses Projekt ist unter der **[MIT-Lizenz](LICENSE.md)** lizenziert. Der Quellcode, die Didaktik sowie die Dokumentation dürfen frei genutzt, angepasst und für den eigenen Schulunterricht weiterverwendet werden.
+* **🤖 KI-Unterstützung (Gemini Notebook)**: Diese Lernplattform, der Quellcode sowie die didaktischen Handreichungen und Arbeitsblätter wurden in Kooperation und mit Unterstützung von **Gemini Notebook** konzipiert, programmiert, didaktisch aufbereitet und sicherheitstechnisch gehärtet.
+
 ---
-
-## ⚙️ Zentrale Konfiguration ()
-
-Die Datei  im Hauptverzeichnis ermöglicht Lehrkräften das einfache Anpassen zentraler Einstellungen, ohne Programmcode in  bearbeiten zu müssen:
-
-
-
-* **Lehrkräfte-PIN anpassen**:
-  Klicke auf GitHub oder auf deinem Webhoster einfach auf die Datei , ändere den Wert von  (z. B. auf ) und speichere die Datei. Die neue PIN gilt sofort zentral für alle Aufrufe.
 
 ## 📁 Dateistruktur des Projekts
 
@@ -94,6 +106,7 @@ Die Datei  im Hauptverzeichnis ermöglicht Lehrkräften das einfache Anpassen ze
 .
 ├── index.html                  # Hauptoberfläche (Dashboard, Multi-Tab Editor & Vorschau)
 ├── config.json                 # Zentrale Konfigurationsdatei (Lehrkräfte-PIN, Standardeinstellungen)
+├── LICENSE.md                  # MIT-Lizenz & KI-Transparenzhinweis
 ├── wissensspeicher.html        # Eigenständiger Wissensspeicher & Spickzettel (öffnet in neuem Tab)
 ├── pruefen.html                # Werkzeug für Lehrkräfte zur sicheren Sichtung von Schülerabgaben
 ├── README.md                   # Technische, didaktische und sicherheitstechnische Dokumentation
