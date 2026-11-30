@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abgaben sichten & prüfen – Lehrkräfte-Tool</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: #f8fafc; color: #0f172a; padding-bottom: 3rem; }
+    .prüf-header { background: #0f172a; color: #ffffff; padding: 1.75rem 1.5rem; text-align: center; border-bottom: 4px solid #0284c7; }
+    .prüf-header h1 { font-size: 1.8rem; margin-bottom: 0.4rem; color: #ffffff; font-weight: 800; }
+    .prüf-header p { color: #94a3b8; font-size: 1rem; max-width: 800px; margin: 0 auto; }
+    .prüf-container { max-width: 1300px; margin: 1.5rem auto; padding: 0 1.25rem; }
+    .prüf-alert { background: #fef2f2; border-left: 5px solid #ef4444; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: #991b1b; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .prüf-alert h3 { margin-bottom: 0.3rem; font-size: 1.1rem; color: #991b1b; }
+    .prüf-grid { display: grid; grid-template-columns: 320px 1fr; gap: 1.5rem; }
+    @media (max-width: 900px) { .prüf-grid { grid-template-columns: 1fr; } }
+    .drop-zone { border: 2px dashed #cbd5e1; border-radius: 8px; padding: 1.5rem 1rem; text-align: center; background: #ffffff; transition: border-color 0.2s, background 0.2s; cursor: pointer; }
+    .drop-zone:hover, .drop-zone.dragover { border-color: #0284c7; background: #f0f9ff; }
+    .file-list { margin-top: 1rem; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+    .file-item { padding: 0.5rem 0.75rem; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .file-item.active { background: #e0f2fe; border-color: #0284c7; font-weight: 700; color: #0369a1; }
+    .file-badge { font-size: 0.75rem; padding: 0.15rem 0.4rem; border-radius: 4px; background: #cbd5e1; color: #1e293b; font-weight: 700; }
+    .file-badge.html { background: #ffedd5; color: #c2410c; }
+    .file-badge.css { background: #e0f2fe; color: #0369a1; }
+    .file-badge.js { background: #fef9c3; color: #854d0e; }
+  </style>
+</head>
+<body>
+
+  <header class="prüf-header">
+    <h1>🔍 Abgaben sichten & prüfen (Lehrkräfte-Sicht)</h1>
+    <p>Sicheres Prüfen von Schülerabgaben (.html, .css, .js) in einer isolierten Sicherheits-Sandbox</p>
+  </header>
+
+  <div class="prüf-container">
+    <div class="prüf-alert">
+      <h3>🔒 Sicherheitshinweis für Lehrkräfte</h3>
+      <p>Öffne Schülerabgaben mit JavaScript <strong>niemals per Doppelklick direkt in deinem Browser</strong>. Vergewissere dich, dass du Abgabe-Dateien stets über dieses Werkzeug lädst. So läuft der Schülercode in einer abgeschotteten Sandbox ohne Zugriff auf deine lokalen Daten oder dein Netzwerk.</p>
+    </div>
+
+    <div class="prüf-grid">
+      <aside>
+        <div class="card">
+          <h3>📂 Dateien auswählen</h3>
+          <p class="note" style="margin-bottom: 0.75rem;">Wähle die heruntergeladenen Schülerdateien aus (max. 1 MB je Datei):</p>
+          <p class="note" style="margin-bottom: 0.75rem; background: #e0f2fe; color: #0369a1; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #bae6fd;">💡 <strong>Tipp:</strong> Du kannst mehrere Dateien (z. B. <code>index.html</code>, <code>style.css</code>, <code>script.js</code>) gleichzeitig auswählen oder hineinziehen – ein Erstellen oder Entpacken einer ZIP-Datei ist <strong>nicht erforderlich</strong>.</p>
+          
+          <div class="drop-zone" id="dropZone">
+            <p style="margin-bottom: 0.5rem; font-size: 1.1rem;">📁 Datei(en) hierher ziehen</p>
+            <p style="font-size: 0.85rem; color: #64748b;">oder Klick zum Durchsuchen</p>
+            <input type="file" id="fileInput" multiple accept=".html,.css,.js" style="display: none;">
+          </div>
+
+          <h4 style="margin-top: 1.25rem; font-size: 0.95rem; color: #334155;">Geladene Dateien:</h4>
+          <ul id="fileList" class="file-list">
+            <li class="note" style="padding: 0.5rem;">Noch keine Dateien geladen.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h3 style="margin: 0;">👁️ Geschützte Vorschau</h3>
+            <button type="button" id="runCodeBtn" class="btn-action" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;" hidden>▶ Code ausführen</button>
+          </div>
+
+          <div class="preview-container">
+            <iframe id="vorschau" title="Schüler-Abgabe Vorschau" sandbox="allow-scripts"></iframe>
+            <div id="consolePanel" class="card console" hidden style="margin-top: 1rem;">
+              <div class="console-header">
+                <strong>Konsole & Ereignis-Protokoll</strong>
+                <button type="button" id="clearConsole">Leeren</button>
+              </div>
+              <div id="consoleLog"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <footer style="margin-top: 3rem; text-align: center; font-size: 0.85rem; color: #64748b;">
+    <p>Sicherheitswerkzeug zur Abgabensichtung · Lernplattform HTML, CSS & JavaScript</p>
+  </footer>
+
+  <script src="js/preview.js"></script>
+  <script src="js/pruefen.js"></script>
+</body>
+</html>

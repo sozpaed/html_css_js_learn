@@ -37,37 +37,38 @@ Der Lernpfad ist in **4 farbcodierte Abschnitte** gegliedert:
 
 ---
 
-## 🛠️ Technische Architektur
+## 🔒 Sicherheitsarchitektur & Bedrohungsmodell
 
-* **Zero-Build & Zero-Server**: Die Plattform besteht ausschließlich aus statischen Dateien (`HTML5`, `CSS3`, `Vanilla JS`). Es werden keine Node.js-Builds, Frameworks oder Server-Backends benötigt.
-* **Multi-Tab Editor & Syntax-Highlighting**: Unterstützt getrennte Reiter für `index.html`, `style.css` und `script.js` mit maßgeschneidertem, einphasigem Syntax-Highlighter.
-* **Iframe-Sandbox & Sicherheit**: Die Live-Vorschau wird in einem isolierten Iframe (`sandbox="allow-scripts allow-popups"`) ausgeführt. Schüler-Skripte besitzen keinen Zugriff auf den `localStorage` der Hauptplattform.
-* **Integrierte Konsole**: Fängt `console.log()` und `window.onerror` ab und zeigt Ausgaben direkt unter der Vorschau an.
-* **Lokale Speicherung**: Der Bearbeitungsfortschritt und der geschriebene Code werden lokal im Browser-Speicher (`localStorage`) gesichert. Alle Daten verbleiben zu 100 % auf dem Schülergerät.
+Auf Basis einer gründlichen Sicherheitsanalyse wurden umfassende Schutzmechanismen umgesetzt:
+
+1. **Abgeschottete Vorschau (Iframe-Sandbox & CSP)**:
+   - Die Vorschau läuft in einem Iframe mit strengem `sandbox="allow-scripts"` (ohne `allow-same-origin`, `allow-popups` oder `allow-top-navigation`). Dadurch besitzen Schüler-Skripte keinen Zugriff auf den `localStorage` oder das Fenster der Hauptplattform.
+   - Die Vorschau wird dynamisch über `DOMParser` aufgebaut (`js/preview.js`). Als erstes Element im `<head>` wird eine strenge Meta-Content-Security-Policy injiziert:
+     `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none';`
+2. **Schutz vor Endlosschleifen & Abstürzen (Dead Man's Switch)**:
+   - Auf JavaScript-Folien (ab Modul 5) startet der Code nicht automatisch beim Tippen, sondern erst durch Klick auf **▶ Ausführen**.
+   - Vor dem Start vermerkt die Plattform den Schritt im Speicher (`K + 'running'`). Reagiert der Iframe nicht (z. B. wegen `while(true)`), wird beim nächsten Laden die Notbremse (`safeMode`) aktiviert und ein Warnhinweis angezeigt.
+3. **Gesicherte Konsolen-Brücke & Link-Abfangen**:
+   - Nachrichten zwischen Iframe und Plattform werden über `postMessage` ausgetauscht. Der Empfänger verifiziert `e.source === $('#vorschau').contentWindow` und begrenzt Protokollzeilen auf max. 200 Zeilen à 500 Zeichen.
+   - Klicks auf externe Links in der Vorschau werden abgefangen und als Info-Protokoll (`🔗 Verweis: ...`) in der Konsole ausgegeben, statt ungeschützte Popups zu öffnen.
+4. **Sichere Lehrkräfte-Abgabensichtung (`pruefen.html`)**:
+   - Für Lehrkräfte steht das Werkzeug `pruefen.html` bereit. Es lädt abgegebene `.html`-, `.css`- und `.js`-Dateien lokal per `FileReader` und stellt sie in derselben abgeschotteten Vorschau-Sandbox dar, ohne dass Skripte direkt im Lehrkräfte-Browser ausgeführt werden.
+5. **Datenschutz & Lokales Löschen**:
+   - Die Plattform verarbeitet keine personenbezogenen Daten serverseitig. Schülerinnen und Schüler können am Schulrechner über den Button **🗑️ Alle meine Daten löschen** sämtliche gespeicherten Daten (`hcjs:*`) rückstandslos entfernen.
+   - Dateiname-Umlaute werden bei Exporten automatisch konvertiert (z. B. `Müller` -> `Mueller`).
+6. **Upload-Schutz**:
+   - Bild-Uploads sind auf max. 3 Bilder à max. 2 MB begrenzt. Rasterbilder werden clientseitig per Canvas auf max. 800px skaliert und Dateinamen gereinigt. `localStorage`-Quotagrenzen werden abgefangen.
 
 ---
 
-## 🚀 Veröffentlichung auf GitHub Pages
+## 🚀 Veröffentlichung auf GitHub Pages & Deployment-Empfehlungen
 
-1. **Repository erstellen**: Neues öffentliches oder privates Repository auf GitHub anlegen.
-2. **Dateien hochladen**: Den Inhalt dieses Projekts (`index.html`, `css/`, `js/`, `README.md`, `Schueleranleitung.md`) in das Repository hochladen.
-3. **GitHub Pages aktivieren**: Unter **Settings > Pages** den Branch `main` (Ordner `/`) auswählen und speichern. Die Plattform ist nach wenigen Sekunden unter `https://<benutzername>.github.io/<repository-name>/` erreichbar.
-
----
-
-## 🔒 Repository-Hygiene & Sicherheit
-
-Warum Testumgebungen und Abhängigkeiten nicht in das öffentliche Repository eingecheckt werden:
-
-* **Vermeidung von `node_modules/` im Git-Tree**: Lokale Testpakete (z. B. `jsdom`) erzeugen tausende kleine Dateien, die das Repository aufblähen und Sicherheitsschwachstellen über veraltete Abhängigkeiten ins Repository bringen können.
-* **Schutz vor Unsanitised Code Execution (RCE)**: Automatisierte Test-Runner, die beliebigen JavaScript-Code evaluieren, sollten nicht ungeschützt in öffentlichen CI/CD-Pipelines (z. B. GitHub Actions bei Pull Requests) laufen, um Remote Code Execution zu verhindern.
-* **Empfohlene `.gitignore`**:
-  ```text
-  node_modules/
-  npm-debug.log
-  .DS_Store
-  /tests/scratch/
-  ```
+1. **Eigene Organisation / Subdomain**:
+   - Da sich alle Seiten unter demselben GitHub-Pages-Ursprung (`<user>.github.io`) den `localStorage` teilen, empfiehlt sich die Veröffentlichung in einer eigenen GitHub-Organisation oder unter einer separaten Subdomain.
+2. **Schritte zur Veröffentlichung**:
+   - Neues Repository auf GitHub anlegen.
+   - Projektdateien (`index.html`, `wissensspeicher.html`, `pruefen.html`, `css/`, `js/`, `README.md`, `Schueleranleitung.md`) hochladen.
+   - Unter **Settings > Pages** den Branch `main` auswählen und speichern.
 
 ---
 
@@ -75,15 +76,18 @@ Warum Testumgebungen und Abhängigkeiten nicht in das öffentliche Repository ei
 
 ```text
 .
-├── index.html                  # Hauptoberfläche (Dashboard, Editor & Live-Vorschau)
+├── index.html                  # Hauptoberfläche (Dashboard, Multi-Tab Editor & Vorschau)
 ├── wissensspeicher.html        # Eigenständiger Wissensspeicher & Spickzettel (öffnet in neuem Tab)
-├── README.md                   # Technische und didaktische Projektdokumentation
+├── pruefen.html                # Werkzeug für Lehrkräfte zur sicheren Sichtung von Schülerabgaben
+├── README.md                   # Technische, didaktische und sicherheitstechnische Dokumentation
 ├── ToDo.md                     # Vollständig abgearbeiteter Entwicklungsplan
-├── Schueleranleitung.md        # 1-seitige Kurzanleitung für Schülerinnen & Schüler
+├── Schueleranleitung.md        # 1-seitige Kurzanleitung & Datenschutzhinweise für Schüler
 ├── css/
 │   └── style.css               # Barrierefreies Plattform-Design & Farbschemata
 └── js/
-    ├── app.js                  # Plattform-Logik, Speicherung, Multi-Tab & Hilfesystem
+    ├── preview.js              # Gemeinsame Vorschau-Engine, CSP-Injektion & Bridge-Skript
+    ├── pruefen.js              # Logik für das Lehrkräfte-Prüftool (pruefen.html)
+    ├── app.js                  # Plattform-Logik, Speicherung, Multi-Tab, Notbremse & Events
     ├── modul1.js               # Modul 1: Grundstruktur und Tags
     ├── modul2.js               # Modul 2: Listen, Tabellen und Bilder
     ├── modul3.js               # Modul 3: Verknüpfungen und Verweise

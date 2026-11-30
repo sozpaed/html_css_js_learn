@@ -12,6 +12,15 @@
   function set(k, v) { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch (e) {} }
   
   // Storage & State
+  var safeMode = false;
+  var crashed = get('running', null);
+  if (crashed) {
+    safeMode = true;
+    try { localStorage.removeItem(K + 'running'); } catch (e) {}
+    var crashBanner = $('#crashBanner');
+    if (crashBanner) crashBanner.hidden = false;
+  }
+
   var savedCur = get('cur', 'dash');
   var viewMode = (savedCur === 'dash' || typeof savedCur === 'string') ? 'dash' : 'mod';
   var curMod = Array.isArray(savedCur) ? savedCur[0] : 0;
@@ -513,7 +522,7 @@
 
   window.openWissensspeicher = function(mIdx) {
     var targetMod = (mIdx !== undefined) ? (mIdx + 1) : (curMod + 1);
-    window.open('wissensspeicher.html?mod=' + targetMod, '_blank');
+    window.open('wissensspeicher.html?mod=' + targetMod, '_blank', 'noopener');
   };
   window.openAllHilfeModal = window.openWissensspeicher;
 
@@ -584,7 +593,17 @@
       $('#bildPanel').hidden = !st.bilder;
 
       updateHl();
-      updatePreview();
+
+      var runBtn = $('#runCodeBtn');
+      if (runBtn) {
+        runBtn.hidden = !hasJS;
+      }
+
+      if (hasJS) {
+        $('#vorschau').srcdoc = '<!DOCTYPE html><html><body style="font-family:sans-serif; padding:2rem; color:#475569; text-align:center;"><h3>▶ Code bereit</h3><p>Klicke oben auf <strong>„Ausführen“</strong>, um dein JavaScript-Skript sicher zu starten.</p></body></html>';
+      } else {
+        runPreview();
+      }
     }
   }
 
@@ -896,12 +915,14 @@
     var fragen = st.fragen || [];
     var nachname = getNachname();
     var filename = 'HC' + (curMod + 1) + '_' + nachname + '_Modultest_Theorie.html';
+    var esc = PreviewEngine.escapeHtml;
 
-    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Modultest Theorie - ' + M[curMod].titel + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}h1{color:#1e293b;}.card{background:#f8fafc;border:1px solid #cbd5e1;padding:1rem;margin-bottom:1rem;border-radius:6px;}</style></head><body>';
-    html += '<h1>Modultest Theorie: ' + M[curMod].titel + '</h1>';
-    html += '<p><strong>Schüler/in:</strong> ' + nachname + '</p>';
+    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>Modultest Theorie - ' + esc(M[curMod].titel) + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}h1{color:#1e293b;}.card{background:#f8fafc;border:1px solid #cbd5e1;padding:1rem;margin-bottom:1rem;border-radius:6px;}</style></head><body>';
+    html += '<h1>Modultest Theorie: ' + esc(M[curMod].titel) + '</h1>';
+    html += '<p><strong>Schüler/in:</strong> ' + esc(nachname) + '</p>';
     if (savedTest) {
-      html += '<p><strong>Ergebnis:</strong> ' + savedTest.score + ' % (' + (savedTest.score >= 75 ? 'Bestanden' : 'Nicht bestanden') + ') am ' + savedTest.date + '</p>';
+      var scoreVal = Number(savedTest.score) || 0;
+      html += '<p><strong>Ergebnis:</strong> ' + scoreVal + ' % (' + (scoreVal >= 75 ? 'Bestanden' : 'Nicht bestanden') + ') am ' + esc(savedTest.date) + '</p>';
     } else {
       html += '<p><em>Noch kein Testergebnis gespeichert.</em></p>';
     }
@@ -910,14 +931,15 @@
     fragen.forEach(function (q, idx) {
       var userAns = savedTest && savedTest.answers ? savedTest.answers[idx] : -1;
       html += '<div class="card">';
-      html += '<p><strong>' + (idx + 1) + '. ' + q.f + '</strong></p>';
+      html += '<p><strong>' + (idx + 1) + '. ' + esc(q.f) + '</strong></p>';
       q.o.forEach(function (opt, oIdx) {
         var mark = oIdx === q.r ? ' (Richtig)' : (oIdx === userAns ? ' (Deine Antwort)' : '');
-        html += '<p>' + (oIdx === userAns ? '► ' : '  ') + opt + mark + '</p>';
+        html += '<p>' + (oIdx === userAns ? '► ' : '  ') + esc(opt) + esc(mark) + '</p>';
       });
       html += '</div>';
     });
 
+    html += '<footer style="margin-top:2rem; font-size:0.8rem; color:#64748b; border-top:1px solid #cbd5e1; padding-top:0.5rem;"><p>Fortschritt und Testergebnis dienen deiner Übung. Sie liegen auf deinem Gerät. Für Noten zählt, was du in Moodle abgibst.</p></footer>';
     html += '</body></html>';
     downloadFile(filename, html);
   }
@@ -927,17 +949,18 @@
     var items = st.items || [];
     var nachname = getNachname();
     var filename = 'HC' + (curMod + 1) + '_' + nachname + '_Reflexion.html';
+    var esc = PreviewEngine.escapeHtml;
 
-    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Selbstreflexion - ' + M[curMod].titel + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:0.6rem;text-align:left;}th{background:#f1f5f9;}</style></head><body>';
-    html += '<h1>Selbstreflexion: ' + M[curMod].titel + '</h1>';
-    html += '<p><strong>Schüler/in:</strong> ' + nachname + '</p>';
+    var html = '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\';"><title>Selbstreflexion - ' + esc(M[curMod].titel) + '</title><style>body{font-family:sans-serif;padding:2rem;line-height:1.6;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #cbd5e1;padding:0.6rem;text-align:left;}th{background:#f1f5f9;}</style></head><body>';
+    html += '<h1>Selbstreflexion: ' + esc(M[curMod].titel) + '</h1>';
+    html += '<p><strong>Schüler/in:</strong> ' + esc(nachname) + '</p>';
 
     html += '<table><thead><tr><th>Ich kann…</th><th>Einschätzung</th></tr></thead><tbody>';
     items.forEach(function (itemText, idx) {
       var ans = get('refl:' + curMod + '-' + idx, 'nicht angegeben');
-      html += '<tr><td>' + itemText + '</td><td><strong>' + ans + '</strong></td></tr>';
+      html += '<tr><td>' + esc(itemText) + '</td><td><strong>' + esc(ans) + '</strong></td></tr>';
     });
-    html += '</tbody></table></body></html>';
+    html += '</tbody></table><footer style="margin-top:2rem; font-size:0.8rem; color:#64748b; border-top:1px solid #cbd5e1; padding-top:0.5rem;"><p>Fortschritt und Selbsteinschätzung dienen deiner Übung. Sie liegen auf deinem Gerät. Für Noten zählt, was du in Moodle abgibst.</p></footer></body></html>';
 
     downloadFile(filename, html);
   }
@@ -948,20 +971,72 @@
     set('nachname', $('#nachname').value);
   };
 
-  // Image Upload Handler
+  // Image Upload Handler (SEC-08)
   $('#bildInput').onchange = function () {
     var f = $('#bildInput').files[0];
     if (!f) return;
+
+    if (Object.keys(IMG).length >= 3) {
+      alert('Du hast bereits 3 Bilder geladen. Lösche zuerst vorhandene Bilder mit "Meine Bilder löschen".');
+      return;
+    }
+
+    var allowed = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'image/svg+xml'];
+    if (allowed.indexOf(f.type) === -1) {
+      alert('Ungültiges Bildformat. Erlaubt sind PNG, JPEG, GIF, WebP und SVG.');
+      return;
+    }
+
+    if (f.size > 2 * 1024 * 1024) {
+      alert('Die Bilddatei ist zu groß (maximal 2 MB erlaubt).');
+      return;
+    }
+
+    var cleanName = f.name.replace(/[^A-Za-z0-9._-]/g, '_');
+
     var r = new FileReader();
     r.onload = function () {
-      IMG[f.name] = r.result;
-      set('imgs', IMG);
-      $('#bildInfo').textContent = 'Bild "' + f.name + '" geladen.';
-      renderBildListe();
-      updatePreview();
+      var dataUrl = r.result;
+      if (f.type !== 'image/svg+xml') {
+        var img = new Image();
+        img.onload = function () {
+          var maxDim = 800;
+          var w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            var canvas = document.createElement('canvas');
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          }
+          saveImageObj(cleanName, dataUrl);
+        };
+        img.src = dataUrl;
+      } else {
+        saveImageObj(cleanName, dataUrl);
+      }
     };
     r.readAsDataURL(f);
   };
+
+  function saveImageObj(name, url) {
+    var oldImg = {};
+    for (var k in IMG) oldImg[k] = IMG[k];
+    IMG[name] = url;
+    try {
+      set('imgs', IMG);
+      $('#bildInfo').textContent = 'Bild "' + name + '" geladen.';
+      renderBildListe();
+      updatePreview();
+    } catch (e) {
+      IMG = oldImg;
+      alert('Nicht genügend Speicherplatz im Browser. Wähle ein kleineres Bild oder lösche andere Bilder.');
+    }
+  }
 
   $('#bildLoeschen').onclick = function () {
     if (confirm('Möchtest du alle hochgeladenen Bilder aus diesem Browser löschen?')) {
@@ -1037,6 +1112,29 @@
       var mIdx = activeChBtn ? parseInt(activeChBtn.getAttribute('data-mod'), 10) : curMod;
       renderModalBody(mIdx, modalSearchInput.value);
     };
+  }
+
+  
+  // Run Code & Clear Data Event Listeners
+  var runCodeBtn = $('#runCodeBtn');
+  if (runCodeBtn) {
+    runCodeBtn.onclick = function() {
+      runPreview();
+    };
+  }
+
+  function clearAllData() {
+    if (!confirm('Alle deine gespeicherten Daten (Code, Name, Reflexion, Bilder) auf diesem Gerät löschen?')) return;
+    try {
+      Object.keys(localStorage).filter(function(k) { return k.indexOf(K) === 0; })
+        .forEach(function(k) { localStorage.removeItem(k); });
+    } catch(e) {}
+    location.reload();
+  }
+
+  var clearDataBtn = $('#clearDataBtn');
+  if (clearDataBtn) {
+    clearDataBtn.onclick = clearAllData;
   }
 
   // Initialization

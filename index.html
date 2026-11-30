@@ -84,8 +84,14 @@
             </div>
             
             <div class="preview-container">
-              <p><strong id="vl">Vorschau</strong></p>
-              <iframe id="vorschau" title="Vorschau deiner Seite" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+              <div class="preview-header-bar">
+                <strong id="vl">Vorschau</strong>
+                <button type="button" id="runCodeBtn" class="btn-action btn-run-code" hidden>▶ Ausführen</button>
+              </div>
+              <div id="crashBanner" class="card crash-banner" hidden role="status">
+                <p>⚠️ <strong>Sicherheits-Hinweis:</strong> Beim letzten Ausführen hat die Seite nicht geantwortet (mögliche Endlosschleife). Die automatische Ausführung wurde vorübergehend deaktiviert.</p>
+              </div>
+              <iframe id="vorschau" title="Vorschau deiner Seite" sandbox="allow-scripts"></iframe>
               <div id="consolePanel" class="card console" hidden>
                 <div class="console-header">
                   <strong>Konsole (JavaScript-Ausgabe)</strong>
@@ -142,6 +148,10 @@
       <div class="user-box">
         <label for="nachname"><strong>Dein Nachname</strong> (für Abgabe-Dateien)</label>
         <input id="nachname" autocomplete="off" placeholder="Muster">
+        <div class="user-box-footer" style="margin-top: 0.75rem; border-top: 1px solid #e2e8f0; padding-top: 0.6rem;">
+          <button type="button" id="clearDataBtn" class="btn-danger-subtle">🗑️ Alle meine Daten löschen</button>
+          <p class="note" style="margin-top: 0.4rem; font-size: 0.78rem; color: #64748b; line-height: 1.3;">Deine Daten bleiben auf diesem Gerät. Lösche sie, wenn du an einem Schulrechner fertig bist.</p>
+        </div>
       </div>
       <div class="sub-nav-box" id="subNavBox">
         <h3>Abschnitte im Modul</h3>
@@ -169,6 +179,7 @@
   <script src="js/modul7.js"></script>
   <script src="js/modul8.js"></script>
   <script src="js/modul9.js"></script>
+  <script src="js/preview.js"></script>
   <script src="js/app.js"></script>
 
 </body>
