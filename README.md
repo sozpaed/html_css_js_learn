@@ -109,6 +109,7 @@ Die Datei `config.json` im Hauptverzeichnis ermöglicht Lehrkräften das einfach
 ├── LICENSE.md                  # MIT-Lizenz & KI-Transparenzhinweis
 ├── wissensspeicher.html        # Eigenständiger Wissensspeicher & Spickzettel (öffnet in neuem Tab)
 ├── pruefen.html                # Werkzeug für Lehrkräfte zur sicheren Sichtung von Schülerabgaben
+├── impressum.html              # Rechtliche Anbieterkennzeichnung (Impressum)                # Werkzeug für Lehrkräfte zur sicheren Sichtung von Schülerabgaben
 ├── README.md                   # Technische, didaktische und sicherheitstechnische Dokumentation
 ├── ToDo.md                     # Vollständig abgearbeiteter Entwicklungsplan
 ├── Schueleranleitung.md        # 1-seitige Kurzanleitung & Datenschutzhinweise für Schüler

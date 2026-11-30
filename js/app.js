@@ -203,6 +203,15 @@
     function renderTopNav() {
     var nav = $('#topNav');
     nav.textContent = '';
+
+    // Home / Landingpage Link
+    var linkHome = document.createElement('a');
+    linkHome.href = '../../../../index.html';
+    linkHome.className = 'nav-btn-home';
+    linkHome.innerHTML = '🏠 Home';
+    linkHome.title = 'Zur Haupt-Landingpage';
+    linkHome.style.cssText = 'color:#ffffff; text-decoration:none; display:inline-flex; align-items:center; gap:0.3rem; padding:0.4rem 0.8rem; border-radius:6px; background:rgba(255,255,255,0.15); font-weight:700; font-size:0.88rem; margin-right:0.5rem; transition:background 0.2s;';
+    nav.appendChild(linkHome);
     
     // Dashboard Button
     var btnDash = document.createElement('button');
