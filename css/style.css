@@ -644,3 +644,43 @@ body[data-chapter="expert"] .folien-knöpfe button.done.active .chk-icon { color
 .crash-banner { background: #fef2f2; border-left: 4px solid #ef4444; color: #991b1b; padding: 0.85rem; margin-bottom: 0.75rem; font-size: 0.9rem; border-radius: 6px; }
 .btn-danger-subtle { background: #fef2f2; color: #dc2626; border: 1px solid #fca5a5; padding: 0.4rem 0.7rem; border-radius: 6px; font-weight: 600; font-size: 0.82rem; cursor: pointer; width: 100%; text-align: center; transition: background 0.2s, color 0.2s; }
 .btn-danger-subtle:hover { background: #dc2626; color: #ffffff; }
+
+/* Paste Protection Warning Banner */
+.paste-warning-banner {
+  background: #fff1f2;
+  color: #9f1239;
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #f43f5e;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.paste-warning-banner[hidden] { display: none !important; }
+
+/* Copy-Paste Status Badges */
+.unlocked-paste-badge {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.unlocked-paste-badge[hidden] { display: none !important; }
+.sidebar-unlocked-badge[hidden] { display: none !important; }
+
+.paste-toggle-box input[type=checkbox] {
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  margin-top: 0.2rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}

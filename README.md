@@ -56,6 +56,11 @@ Auf Basis einer gründlichen Sicherheitsanalyse wurden umfassende Schutzmechanis
 5. **Datenschutz & Lokales Löschen**:
    - Die Plattform verarbeitet keine personenbezogenen Daten serverseitig. Schülerinnen und Schüler können am Schulrechner über den Button **🗑️ Alle meine Daten löschen** sämtliche gespeicherten Daten (`hcjs:*`) rückstandslos entfernen.
    - Dateiname-Umlaute werden bei Exporten automatisch konvertiert (z. B. `Müller` -> `Mueller`).
+7. **Pädagogischer Copy-Paste-Schutz (PIN-gesichert & visuelle Status-Kennzeichnung)**:
+   - Um das unreflektierte Kopieren von fremdgeneriertem Code (z. B. aus KI-Tools) zu unterbinden, blockiert der Editor standardmäßig `paste`- und `drop`-Ereignisse und blendet einen pädagogischen Hinweis ein.
+   - Die Deaktivierung des Schalters in der Seitenleiste erfordert die Eingabe der **Lehrkräfte-PIN** (Standard: `1234` oder `lehrer`), damit Schülerinnen und Schüler die Sperre nicht eigenmächtig aufheben können.
+   - Ist die Sperre freigeschaltet, weist ein leuchtendes Status-Banner (`🔓 Copy-Paste freigeschaltet`) im Editor-Header und in der Seitenleiste die Lehrkraft beim Unterrichtsrundgang sofort darauf hin.
+
 6. **Upload-Schutz**:
    - Bild-Uploads sind auf max. 3 Bilder à max. 2 MB begrenzt. Rasterbilder werden clientseitig per Canvas auf max. 800px skaliert und Dateinamen gereinigt. `localStorage`-Quotagrenzen werden abgefangen.
 
@@ -72,11 +77,23 @@ Auf Basis einer gründlichen Sicherheitsanalyse wurden umfassende Schutzmechanis
 
 ---
 
+---
+
+## ⚙️ Zentrale Konfiguration ()
+
+Die Datei  im Hauptverzeichnis ermöglicht Lehrkräften das einfache Anpassen zentraler Einstellungen, ohne Programmcode in  bearbeiten zu müssen:
+
+
+
+* **Lehrkräfte-PIN anpassen**:
+  Klicke auf GitHub oder auf deinem Webhoster einfach auf die Datei , ändere den Wert von  (z. B. auf ) und speichere die Datei. Die neue PIN gilt sofort zentral für alle Aufrufe.
+
 ## 📁 Dateistruktur des Projekts
 
 ```text
 .
 ├── index.html                  # Hauptoberfläche (Dashboard, Multi-Tab Editor & Vorschau)
+├── config.json                 # Zentrale Konfigurationsdatei (Lehrkräfte-PIN, Standardeinstellungen)
 ├── wissensspeicher.html        # Eigenständiger Wissensspeicher & Spickzettel (öffnet in neuem Tab)
 ├── pruefen.html                # Werkzeug für Lehrkräfte zur sicheren Sichtung von Schülerabgaben
 ├── README.md                   # Technische, didaktische und sicherheitstechnische Dokumentation

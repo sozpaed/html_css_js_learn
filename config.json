@@ -1,0 +1,6 @@
+{
+  "teacher_pin": "4711",
+  "alt_teacher_pin": "sozpaed",
+  "default_paste_protection": true,
+  "comment": "Ändere 'teacher_pin' auf deine gewünschte Schul-PIN. Nach dem Speichern gilt die neue PIN automatisch für alle Aufrufe."
+}

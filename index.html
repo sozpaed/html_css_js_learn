@@ -62,12 +62,18 @@
           <div class="work">
             <div class="editor-container">
               <div class="editor-header">
-                <strong>Dein Code</strong>
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                  <strong>Dein Code</strong>
+                  <span id="unlockedPasteBadge" class="unlocked-paste-badge" hidden>🔓 Copy-Paste aktiv</span>
+                </div>
                 <div id="fileTabs" class="file-tabs" hidden>
                   <button type="button" class="tab-btn active" data-file="html">index.html</button>
                   <button type="button" class="tab-btn" data-file="css">style.css</button>
                   <button type="button" class="tab-btn" data-file="js">script.js</button>
                 </div>
+              </div>
+              <div id="pasteWarning" class="paste-warning-banner" hidden role="alert">
+                ⚠️ <strong>Einfügen gesperrt:</strong> Um HTML, CSS &amp; JavaScript nachhaltig zu erlernen, tippe den Code bitte selbst im Editor ein!
               </div>
               <div class="ed">
                 <pre id="hl" aria-hidden="true"><code id="hlcode"></code></pre>
@@ -148,6 +154,15 @@
       <div class="user-box">
         <label for="nachname"><strong>Dein Nachname</strong> (für Abgabe-Dateien)</label>
         <input id="nachname" autocomplete="off" placeholder="Muster">
+        <div class="paste-toggle-box" style="margin-top: 0.6rem; font-size: 0.82rem; color: #475569;">
+          <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;" title="Benötigt Lehrkräfte-PIN zur Deaktivierung">
+            <input type="checkbox" id="pasteProtectionToggle" checked>
+            <span><strong>Copy-Paste-Sperre</strong><br><span style="font-size: 0.78rem; color: #64748b;">(PIN-Schutz)</span></span>
+          </label>
+          <div id="sidebarUnlockedBadge" class="sidebar-unlocked-badge" style="margin-top: 0.35rem; background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 0.25rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.75rem;" hidden>
+            🔓 Copy-Paste freigeschaltet
+          </div>
+        </div>
         <div class="user-box-footer" style="margin-top: 0.75rem; border-top: 1px solid #e2e8f0; padding-top: 0.6rem;">
           <button type="button" id="clearDataBtn" class="btn-danger-subtle">🗑️ Alle meine Daten löschen</button>
           <p class="note" style="margin-top: 0.4rem; font-size: 0.78rem; color: #64748b; line-height: 1.3;">Deine Daten bleiben auf diesem Gerät. Lösche sie, wenn du an einem Schulrechner fertig bist.</p>

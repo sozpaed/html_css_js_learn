@@ -5,6 +5,33 @@
   window.MODULES = window.MODULES || [];
   var M = window.MODULES;
   var K = 'hcjs:';
+  // Config & Central Teacher PIN
+  var CONFIG = {
+    teacher_pin: "1234",
+    alt_teacher_pin: "lehrer",
+    default_paste_protection: true
+  };
+
+  function loadConfig() {
+    if (typeof fetch === 'function') {
+      fetch('config.json')
+        .then(function (res) {
+          if (res.ok) return res.json();
+        })
+        .then(function (data) {
+          if (data && typeof data === 'object') {
+            if (data.teacher_pin !== undefined) CONFIG.teacher_pin = String(data.teacher_pin).trim();
+            if (data.alt_teacher_pin !== undefined) CONFIG.alt_teacher_pin = String(data.alt_teacher_pin).trim();
+            if (typeof data.default_paste_protection === 'boolean') CONFIG.default_paste_protection = data.default_paste_protection;
+          }
+        })
+        .catch(function () {
+          // Graceful fallback for offline / file:// or missing config.json
+        });
+    }
+  }
+  loadConfig();
+
   
   function $(s) { return document.querySelector(s); }
   function $$(s) { return document.querySelectorAll(s); }
@@ -661,6 +688,71 @@
     updateHl();
     updatePreview();
   };
+
+  // Copy-Paste Protection & PIN Handling
+  var pasteToggle = $('#pasteProtectionToggle');
+  var isPasteProtected = get('pasteProtection', true);
+
+  function updatePasteBadges() {
+    isPasteProtected = get('pasteProtection', true);
+    if (pasteToggle) pasteToggle.checked = isPasteProtected;
+    var b1 = $('#unlockedPasteBadge');
+    var b2 = $('#sidebarUnlockedBadge');
+    if (b1) b1.hidden = isPasteProtected;
+    if (b2) b2.hidden = isPasteProtected;
+  }
+
+  if (pasteToggle) {
+    pasteToggle.onclick = function (e) {
+      if (!pasteToggle.checked) {
+        // Trying to disable protection -> require PIN
+        e.preventDefault();
+        var customPin = get('teacherPin', null);
+        var inputPin = prompt('🔒 Lehrkräfte-PIN zur Deaktivierung der Copy-Paste-Sperre eingeben:\n\n(Die PIN ist in config.json hinterlegt)');
+        if (inputPin === null) return; // Canceled
+        
+        var cleanInput = inputPin.trim().toLowerCase();
+        var mainPin = CONFIG.teacher_pin.toLowerCase();
+        var altPin = CONFIG.alt_teacher_pin ? CONFIG.alt_teacher_pin.toLowerCase() : '';
+        var isCorrect = (cleanInput === mainPin) || (altPin && cleanInput === altPin) || (customPin && cleanInput === customPin.toLowerCase());
+        
+        if (isCorrect) {
+          set('pasteProtection', false);
+          updatePasteBadges();
+          alert('✓ Copy-Paste-Sperre deaktiviert.');
+        } else {
+          pasteToggle.checked = true;
+          alert('❌ Falsche PIN! Die Copy-Paste-Sperre bleibt aktiv.');
+        }
+      } else {
+        // Re-enabling protection -> no PIN needed
+        set('pasteProtection', true);
+        updatePasteBadges();
+      }
+    };
+  }
+
+  function handlePasteBlock(e) {
+    if (!isPasteProtected) return;
+    e.preventDefault();
+    var warning = $('#pasteWarning');
+    if (warning) {
+      warning.hidden = false;
+      if (window._pasteWarnTimer) clearTimeout(window._pasteWarnTimer);
+      window._pasteWarnTimer = setTimeout(function () {
+        warning.hidden = true;
+      }, 5000);
+    }
+  }
+
+  var edElem = $('#editor');
+  if (edElem) {
+    edElem.onpaste = handlePasteBlock;
+    edElem.ondrop = handlePasteBlock;
+  }
+
+  // Initial badge state update
+  updatePasteBadges();
 
   // Console listener
   window.addEventListener('message', function (e) {
