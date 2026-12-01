@@ -1,6 +1,9 @@
 {
-  "teacher_pin": "1234",
-  "alt_teacher_pin": "lehrer",
-  "default_paste_protection": true,
-  "comment": "Ändere 'teacher_pin' auf deine gewünschte Schul-PIN. Nach dem Speichern gilt die neue PIN automatisch für alle Aufrufe."
+  "app_name": "Informatik-Lernpfad",
+  "app_title": "Informatik-Lernpfad: HTML, CSS & JavaScript",
+  "version": "30.0",
+  "author": "Vorname Nachname",
+  "email": "kontakt@deine-domain.de",
+  "home_url": "/index.html",
+  "home_url_relative": "../../../../index.html"
 }
