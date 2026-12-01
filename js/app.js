@@ -1250,3 +1250,35 @@
 })();
 
 
+
+
+// Contact Info Dynamic Loading
+(function() {
+  function loadContactInfo() {
+    fetch('contact.json')
+      .then(function(res) { if (!res.ok) throw new Error('no contact.json'); return res.json(); })
+      .then(function(data) { applyContact(data); })
+      .catch(function() {
+        fetch('contact.example.json')
+          .then(function(res) { return res.json(); })
+          .then(function(data) { applyContact(data); })
+          .catch(function() {});
+      });
+  }
+
+  function applyContact(data) {
+    if (!data) return;
+    if (data.author) {
+      document.querySelectorAll('[data-contact="author"]').forEach(function(el) { el.textContent = data.author; });
+    }
+    if (data.email) {
+      document.querySelectorAll('[data-contact="email"]').forEach(function(el) { el.textContent = data.email; });
+      document.querySelectorAll('[data-contact="email-link"]').forEach(function(el) { el.href = 'mailto:' + data.email; });
+    }
+    if (data.provider) {
+      document.querySelectorAll('[data-contact="provider"]').forEach(function(el) { el.textContent = data.provider; });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadContactInfo);
+})();
